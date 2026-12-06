@@ -34,22 +34,23 @@
             50%      { transform: translateX(-50%) scale(1.07); }
         }
         #stageTitle {
-            position: fixed; top: 34px; left: 0; width: 100%;
+            position: fixed; top: 26px; left: 0; width: 100%;
             display: none; z-index: 15; pointer-events: none;
             text-align: center;
             font-family: 'Georgia', serif; font-weight: bold;
-            font-size: clamp(26px, 6vw, 54px);
+            font-size: clamp(24px, 5.2vw, 48px);
             line-height: 1.2;
             background: linear-gradient(120deg, #ffb3c1, #fff0f3 40%, #ff4d6d 75%, #ffd166);
             -webkit-background-clip: text; background-clip: text;
             -webkit-text-fill-color: transparent;
             filter: drop-shadow(0 0 18px rgba(255, 77, 109, 0.85));
-            opacity: 0; transition: opacity 1.6s ease;
+            transform-origin: top center;
+            opacity: 0; transition: opacity 1.6s ease, transform 1.6s ease;
         }
         #letterWrap {
-            position: fixed; top: 20vh; bottom: 40px; left: 50%;
+            position: fixed; top: 22vh; bottom: 40px; left: 50%;
             transform: translateX(-50%);
-            width: min(620px, 62vw);
+            width: min(560px, 58vw);
             display: none; z-index: 14;
             opacity: 0; transition: opacity 1.4s ease;
             overflow-y: auto; touch-action: pan-y;
@@ -61,8 +62,12 @@
             border-radius: 14px; line-height: 1.65; font-size: 18px;
             box-shadow: 0 0 50px rgba(255, 77, 109, 0.45);
             border: 2px solid #b01230;
-            padding: 30px 26px 36px;
+            padding: 24px 26px 36px;
             margin-bottom: 40px;
+        }
+        #letterOrn {
+            text-align: center; color: #b01230; font-size: 22px;
+            letter-spacing: 6px; margin-bottom: 14px;
         }
         #letterText {
             white-space: pre-wrap; word-wrap: break-word;
@@ -74,8 +79,8 @@
         }
         @keyframes blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
         @media (max-width: 700px) {
-            #letterWrap { width: 74vw; top: 18vh; }
-            #letterCard { font-size: 16px; padding: 24px 18px 28px; }
+            #letterWrap { width: 72vw; top: 24vh; }
+            #letterCard { font-size: 16px; padding: 20px 18px 28px; }
         }
     </style>
 </head>
@@ -88,6 +93,7 @@
 
     <div id="letterWrap">
         <div id="letterCard">
+            <div id="letterOrn">❦ ❣ ❦</div>
             <div id="letterText"></div>
         </div>
     </div>
@@ -249,11 +255,171 @@ Vivi`;
         const easeOut = p => 1 - Math.pow(1 - p, 3);
         const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
+        // ============================================================
+        //  АТМОСФЕРА: искры, лепестки, сердечки по клику, виньетка
+        // ============================================================
+        const parts = [];
+        const glowColors = ['#ff4d6d', '#ff8fa3', '#ffb3c1', '#ffd166', '#fff0f3'];
+        const petalColors = ['#ff8fa3', '#ffb3c1', '#ff4d6d', '#f7c8d4', '#e8a0b8'];
+
+        function addSpark() {
+            parts.push({
+                type: 'spark',
+                x: Math.random() * W,
+                y: H * 0.15 + Math.random() * H * 0.9,
+                vx: (Math.random() * 2 - 1) * 6,
+                vy: -8 - Math.random() * 14,
+                size: 1 + Math.random() * 2.2,
+                phase: Math.random() * Math.PI * 2,
+                life: 3 + Math.random() * 4,
+                color: glowColors[(Math.random() * glowColors.length) | 0]
+            });
+        }
+
+        function addPetal() {
+            const fromSide = Math.random() < 0.5;
+            parts.push({
+                type: 'petal',
+                x: fromSide ? (Math.random() < 0.5 ? -20 : W + 20) : Math.random() * W,
+                y: fromSide ? Math.random() * H : -20,
+                vx: (Math.random() * 2 - 1) * 20,
+                vy: 24 + Math.random() * 30,
+                rot: Math.random() * Math.PI * 2,
+                vr: (Math.random() * 2 - 1) * 1.6,
+                sw: Math.random() * Math.PI * 2,
+                size: 5 + Math.random() * 7,
+                life: 9 + Math.random() * 6,
+                color: petalColors[(Math.random() * petalColors.length) | 0]
+            });
+        }
+
+        function clickBurst(x, y) {
+            // расходящееся светящееся кольцо
+            parts.push({ type: 'ring', x, y, r: 4, life: 0.7, maxLife: 0.7, color: '#ff8fa3' });
+            // рой маленьких сердечек, всплывающих из точки касания
+            const n = 8 + ((Math.random() * 4) | 0);
+            for (let i = 0; i < n; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const sp = 40 + Math.random() * 90;
+                parts.push({
+                    type: 'pop',
+                    x: x + Math.cos(a) * 8,
+                    y: y + Math.sin(a) * 8,
+                    vx: Math.cos(a) * sp * 0.5,
+                    vy: -sp,
+                    sway: Math.random() * Math.PI * 2,
+                    size: 10 + Math.random() * 12,
+                    rot: (Math.random() * 2 - 1) * 0.6,
+                    vr: (Math.random() * 2 - 1) * 1.2,
+                    life: 1 + Math.random() * 0.8,
+                    maxLife: 1.8,
+                    color: glowColors[(Math.random() * glowColors.length) | 0]
+                });
+            }
+        }
+
+        function drawParticles(dt) {
+            for (let i = parts.length - 1; i >= 0; i--) {
+                const p = parts[i];
+                p.life -= dt;
+                if (p.life <= 0) { parts.splice(i, 1); continue; }
+
+                if (p.type === 'spark') {
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    const tw = 0.35 + 0.65 * Math.abs(Math.sin(time * 2.4 + p.phase));
+                    ctx.globalAlpha = Math.min(1, p.life) * tw;
+                    ctx.fillStyle = p.color;
+                    ctx.shadowColor = p.color;
+                    ctx.shadowBlur = 8;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                } else if (p.type === 'petal') {
+                    p.x += (p.vx + Math.sin(time * 1.4 + p.sw) * 22) * dt;
+                    p.y += p.vy * dt;
+                    p.rot += p.vr * dt;
+                    if (p.y > H + 30) { parts.splice(i, 1); continue; }
+                    ctx.globalAlpha = Math.min(0.85, p.life * 0.35);
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, p.size, p.size * 0.45, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                } else if (p.type === 'ring') {
+                    const k = 1 - p.life / p.maxLife;
+                    ctx.globalAlpha = (1 - k) * 0.6;
+                    ctx.strokeStyle = p.color;
+                    ctx.lineWidth = 2.5 * (1 - k) + 0.5;
+                    ctx.shadowColor = p.color;
+                    ctx.shadowBlur = 12;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r + k * 70, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+                } else { // pop — сердечко от клика
+                    p.vy += 30 * dt;              // лёгкое торможение подъёма
+                    p.vx *= (1 - 1.4 * dt);
+                    p.x += (p.vx + Math.sin(time * 3 + p.sway) * 14) * dt;
+                    p.y += p.vy * dt;
+                    p.rot += p.vr * dt;
+                    ctx.globalAlpha = Math.min(1, p.life / 0.9);
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.fillStyle = p.color;
+                    ctx.shadowColor = p.color;
+                    ctx.shadowBlur = 10;
+                    ctx.font = p.size + "px serif";
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('♥', 0, 0);
+                    ctx.restore();
+                    ctx.shadowBlur = 0;
+                }
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        // мягкое затемнение по краям кадра
+        function drawVignette() {
+            const g = ctx.createRadialGradient(
+                W / 2, H / 2, Math.min(W, H) * 0.38,
+                W / 2, H / 2, Math.max(W, H) * 0.78
+            );
+            g.addColorStop(0, 'rgba(0,0,0,0)');
+            g.addColorStop(1, 'rgba(0,0,0,0.5)');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, W, H);
+        }
+
+        // таймеры фоновых частиц
+        let sparkTimer = 0, petalTimer = 0;
+        function ambientTick(dt) {
+            sparkTimer -= dt;
+            if (sparkTimer <= 0 && parts.length < 320) {
+                addSpark();
+                sparkTimer = state === 3 ? 0.28 : 0.4;
+            }
+            if (state === 3) {
+                petalTimer -= dt;
+                if (petalTimer <= 0 && parts.length < 320) {
+                    addPetal();
+                    petalTimer = 0.5;
+                }
+            }
+        }
+
         // ---------- Ввод ----------
         window.addEventListener('pointerdown', e => {
             if (e.target !== canvas) return;
             window._downX = e.clientX; window._downY = e.clientY;
             window._down = true;
+            clickBurst(e.clientX, e.clientY);   // сердечки вокруг любого касания
         });
         window.addEventListener('pointerup', e => {
             if (e.target !== canvas || !window._down) return;
@@ -265,6 +431,7 @@ Vivi`;
                 if (Math.hypot(mx - W / 2, my - H / 2) <= Math.min(W, H) * 0.5) {
                     state = 1;
                     uiText.textContent = "Click the envelope to open your letter 💌";
+                    clickBurst(W / 2, H / 2);
                 }
             } else if (state === 1) {
                 const b = env;
@@ -272,6 +439,7 @@ Vivi`;
                     my >= b.y - b.h / 2 && my <= b.y + b.h / 2) {
                     state = 2;
                     uiText.textContent = "Tap any card to read it ✨";
+                    clickBurst(mx, my);
                 }
             } else if (state === 2) {
                 if (focusedCard) { focusedCard = null; return; }
@@ -458,6 +626,9 @@ Vivi`;
         // ---------- Печать письма ----------
         function startTyping() {
             typingStarted = true;
+            // заголовок изящно «отступает» и уменьшается, освобождая место письму
+            stageTitle.style.transform = 'scale(0.68)';
+            stageTitle.style.opacity = '0.92';
             letterWrap.style.display = 'block';
             requestAnimationFrame(() => { letterWrap.style.opacity = '1'; });
             let i = 0;
@@ -651,7 +822,6 @@ Vivi`;
         function drawCards() {
             envOpen = clamp(envOpen + 0.03, 0, 1);
             if (envOpen >= 1) cardFly = clamp(cardFly + 0.012, 0, 1);
-            // кнопка появляется, как только карточки долетели до своих мест
             if (state === 2 && cardFly >= 1 && nextBtn.style.display !== 'block') {
                 nextBtn.style.display = 'block';
             }
@@ -777,14 +947,18 @@ Vivi`;
         }
 
         // ---------- Основной цикл ----------
-        function animate() {
+        let lastT = 0;
+        function animate(ts) {
             requestAnimationFrame(animate);
-            time += 0.016;
+            const dt = lastT ? Math.min(0.05, (ts - lastT) / 1000) : 0.016;
+            lastT = ts;
+            time += dt;
 
             if (state === 0) targetRotY = Math.sin(time * 0.35) * 0.25;
             rotY += (targetRotY - rotY) * 0.12;
 
             if (state >= 1 && state <= 2) heartOpen = clamp(heartOpen + 0.022, 0, 1);
+            ambientTick(dt);
 
             ctx.clearRect(0, 0, W, H);
 
@@ -798,6 +972,9 @@ Vivi`;
                 if (allBloomed && !typingStarted) startTyping();
             }
             if (focusedCard && state === 2) drawFocused();
+
+            drawVignette();
+            drawParticles(dt);
         }
 
         function resize() {
