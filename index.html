@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>3D Binary Heart: 100 Reasons Why I Love You</title>
+    <title>For Jeremy — Happy Birthday</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         html, body {
@@ -20,16 +20,113 @@
             text-shadow: 0 0 14px rgba(255, 0, 68, 0.9);
             padding: 0 16px; z-index: 10;
         }
+        #nextBtn {
+            position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%);
+            display: none; z-index: 20;
+            background: linear-gradient(135deg, #d90429, #ff4d6d);
+            color: #fff; border: none; border-radius: 30px;
+            padding: 14px 28px; font-size: 18px; font-family: 'Georgia', serif;
+            box-shadow: 0 0 24px rgba(255, 77, 109, 0.8);
+            cursor: pointer; animation: btnPulse 1.4s ease-in-out infinite;
+        }
+        @keyframes btnPulse {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50%      { transform: translateX(-50%) scale(1.07); }
+        }
+        #stageTitle {
+            position: fixed; top: 34px; left: 0; width: 100%;
+            display: none; z-index: 15; pointer-events: none;
+            text-align: center;
+            font-family: 'Georgia', serif; font-weight: bold;
+            font-size: clamp(26px, 6vw, 54px);
+            line-height: 1.2;
+            background: linear-gradient(120deg, #ffb3c1, #fff0f3 40%, #ff4d6d 75%, #ffd166);
+            -webkit-background-clip: text; background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 18px rgba(255, 77, 109, 0.85));
+            opacity: 0; transition: opacity 1.6s ease;
+        }
+        #letterWrap {
+            position: fixed; top: 20vh; bottom: 40px; left: 50%;
+            transform: translateX(-50%);
+            width: min(620px, 62vw);
+            display: none; z-index: 14;
+            opacity: 0; transition: opacity 1.4s ease;
+            overflow-y: auto; touch-action: pan-y;
+            -webkit-overflow-scrolling: touch;
+        }
+        #letterCard {
+            background: linear-gradient(160deg, #f7ecd6, #e8d3a8);
+            color: #4a3520; font-family: 'Georgia', serif;
+            border-radius: 14px; line-height: 1.65; font-size: 18px;
+            box-shadow: 0 0 50px rgba(255, 77, 109, 0.45);
+            border: 2px solid #b01230;
+            padding: 30px 26px 36px;
+            margin-bottom: 40px;
+        }
+        #letterText {
+            white-space: pre-wrap; word-wrap: break-word;
+        }
+        #letterText::after {
+            content: '▌';
+            color: #b01230;
+            animation: blink 0.9s steps(1) infinite;
+        }
+        @keyframes blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+        @media (max-width: 700px) {
+            #letterWrap { width: 74vw; top: 18vh; }
+            #letterCard { font-size: 16px; padding: 24px 18px 28px; }
+        }
     </style>
 </head>
 <body>
     <div id="ui">Click the heart to open ❤️</div>
     <canvas id="scene"></canvas>
+    <button id="nextBtn">Continue to your final letter →</button>
+
+    <div id="stageTitle">Happy Birthday<br>to my favorite person</div>
+
+    <div id="letterWrap">
+        <div id="letterCard">
+            <div id="letterText"></div>
+        </div>
+    </div>
 
     <script>
         const canvas = document.getElementById('scene');
         const ctx = canvas.getContext('2d');
         const uiText = document.getElementById('ui');
+        const nextBtn = document.getElementById('nextBtn');
+        const stageTitle = document.getElementById('stageTitle');
+        const letterWrap = document.getElementById('letterWrap');
+        const letterText = document.getElementById('letterText');
+
+        const LETTER = `Dear Jeremy,
+
+I met you this year, and honestly, it was the biggest thing that ever happened to me. I wasn't waiting for love, I wasn't even looking for it. But the moment I saw you, I finally felt love. It was nothing like anything I'd felt before.
+
+I remember thinking, "Maybe this guy is really worth giving a chance." And I'm so glad I didn't walk past, that I dared to take that step. I fell in love with your confidence, the way you move through life like you know exactly where you're going. And with your beautiful eyes, they're like the most wonderful thing in the world. When I look into them, I see myself reflected there. And in that reflection, I look better than in any photo, because your eyes are full of love for me.
+
+Do you remember the day we first saw each other? At the end of our call, I asked you, "Wanna be friends?" And you said, "Just friends?" That one phrase planted so many doubts in me, stirred up such a storm of emotions. And when we finally started dating, for the first months I couldn't even believe it was real, I still thought it was just a dream. But deep down I knew what I felt: it was as if this person had been sent to me by destiny itself. I feel like we've known each other our whole lives, like our whole existence is woven together, as if in a past life we promised each other to find each other again in the next one. And somehow, against all odds, we did.
+
+Your birthday used to be just another day, but now it's special to me too. Because it's the day the person I love more than anyone in the world came into this life. I want us to celebrate it together every single year from now on...
+
+I know we're apart right now, and we're still figuring things out, and I can't give you the biggest, flashiest gifts. But I promise you this: I'll wait for you. Whether it's two years, three, or four, I'm ready to wait, because you're worth it. And when the time comes, we'll make up for every single plan we had to put on hold. We'll do it all, and it'll be even better because we'll finally be together.
+
+Sometimes I watch the sunset and think of you. I imagine us walking somewhere quiet, just talking and laughing, or sitting side by side, not even needing to say much. I think about our future so much that your name echoes in my head more than my own. I think of you more than I think of anyone else.
+
+And even when you're really busy, this is not me blaming you for paying me less attention, not at all. My very first thought is always: "God, what a hard worker you are. You work so hard for our future, for you, for me." I'm so proud of you and of everything you do for us. Only after that do I get a little sad, simply because I miss you so much, because I love having you around. When I'm with you, I feel so calm, so at peace. Yes, sometimes I can scold you, even yell at you, but it's only ever because I love you too much. If I feel you're heading down the wrong path, I can't just stand by and watch. I have to gently pull you back, because you matter to me too much to stay silent.
+
+If ever, just for a second, you start to doubt how much I love you, remember this: since the day I met you, I haven't stopped smiling. And yes, I've cried over you too, but only because you mean everything to me. I cried from happiness, from sadness, from the fear of losing the most precious thing I've ever had. You're my biggest treasure, Jeremy.
+
+You're so incredibly kind and smart. You listen like nothing in the world matters more than my words. You notice things I never used to pay attention to, and you see parts of me I sometimes forget to see myself. You're handsome, not just on the outside, but in the way you care, in the little things you do without even realizing how much they matter.
+
+The biggest happiness in my life? Knowing you're in it. Knowing you're mine, even if right now it's just through messages, time zones, and all these miles between us.
+
+Happy Birthday, my dearest Jeremy. I wish I could be there right now to hug you and tell you all this in person. But know this: no matter the distance or how young we still are, my love for you isn't going anywhere. It's here, steady and real, and it's growing every day.
+
+Forever yours,
+Vivi`;
 
         let W = window.innerWidth;
         let H = window.innerHeight;
@@ -54,27 +151,10 @@
             "How you inspire me to be better", "Your generosity", "How we watch movies together online",
             "Your patience when I'm moody", "How you make ordinary days magical", "Your intelligence",
             "The way you say my name", "Your loyalty to people you love", "Planning all our future trips together",
-            "How you never give up on us", "Your comforting messages", "The way you celebrate my wins",
-            "Your humility", "How easy it is to talk to you for hours", "The warmth in every text you send",
-            "How my heart skips when you call", "Your creativity", "How you always prioritize us",
-            "Your silly side", "The unbreakable trust we have built",
-            "How you make me laugh until I cry", "Your determination", "Counting down the days until we meet",
-            "Your open-mindedness", "How you accept all my flaws", "Falling asleep on call with you",
-            "The way you surprise me", "Your reliability", "How you brighten my darkest days",
-            "Your charming personality", "The way you value my opinion", "Our quiet moments on video call",
-            "How you always try your best", "Your empathy", "How worth it the distance is for you",
-            "Your great taste in music", "How you make me feel cherished", "Your positive outlook",
-            "The way you encourage my dreams", "Your strength of character",
-            "How you always make time for me", "Your sweet good morning texts", "The way you care for my happiness",
-            "Your wisdom", "How effortless love feels with you", "Your irresistible charm",
-            "The way you check in on me", "Your sincerity", "How proud I am to call you mine",
-            "Your tenderness", "The way you fit right into my life", "Your forgiveness",
-            "How you keep your promises", "Your playful teasing", "The way you light up my world",
-            "Your dedication to our relationship", "How you love me unconditionally", "Being my best friend",
-            "Being my soulmate", "Simply because you are you"
+            "Simply because you are you"
         ];
+        const TOTAL = reasons.length; // 50
 
-        // ---------- Сердце из 0 и 1 ----------
         const digits = [];
         const colors = ['#ff0a37', '#ff1e56', '#ff4d6d', '#ff758f', '#d90429'];
 
@@ -87,7 +167,7 @@
                 const hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
                 const fill = Math.pow(Math.random(), 0.42);
                 digits.push({
-                    hx: hx, hy: hy, fill: fill,
+                    hx, hy, fill,
                     zf: Math.random() * 2 - 1,
                     char: Math.random() > 0.5 ? '1' : '0',
                     color: colors[i % colors.length],
@@ -97,45 +177,75 @@
             }
         }
 
-        // ---------- Карточки: цели на всём экране ----------
         const cards = [];
-        for (let i = 0; i < reasons.length; i++) {
+        for (let i = 0; i < TOTAL; i++) {
             cards.push({
-                index: i + 1,
-                text: reasons[i],
-                tx: 0, ty: 0,          // конечная точка на экране
-                delay: Math.random() * 0.55,
-                rot: (Math.random() * 2 - 1) * 0.3,
+                index: i + 1, text: reasons[i], read: false,
+                tx: 0, ty: 0, cw: 110, delay: Math.random() * 0.5,
+                rot: (Math.random() * 2 - 1) * 0.25,
                 bobPhase: Math.random() * Math.PI * 2,
-                x: 0, y: 0, k: 0,
-                box: null
+                x: 0, y: 0, k: 0, box: null
             });
         }
 
+        // Сетка без наложений: у каждой карточки своя ячейка,
+        // центральный прямоугольник с заголовком не занимают
         function layoutCards() {
-            const mx = 80, mt = 110, mb = 100;
-            const avoidR = Math.min(W, H) * 0.24; // не залезать на центр с заголовком
-            for (const c of cards) {
-                let tx, ty, tries = 0;
-                do {
-                    tx = mx + Math.random() * Math.max(40, W - 2 * mx);
-                    ty = mt + Math.random() * Math.max(40, H - mt - mb);
-                    tries++;
-                } while (Math.hypot(tx - W / 2, ty - H / 2) < avoidR && tries < 60);
-                c.tx = tx; c.ty = ty;
+            const order = cards.map((c, i) => i);
+            for (let i = order.length - 1; i > 0; i--) {
+                const j = (Math.random() * (i + 1)) | 0;
+                [order[i], order[j]] = [order[j], order[i]];
+            }
+            const mt = 80, mb = 110, mx = 16;
+            const availW = W - 2 * mx, availH = H - mt - mb;
+            const titleW = Math.min(W * 0.8, 340), titleH = 150;
+
+            let cols = Math.max(3, Math.round(Math.sqrt(TOTAL * availW / availH)));
+            for (;;) {
+                const rows = Math.ceil(TOTAL / cols);
+                const cellW = availW / cols, cellH = availH / rows;
+                const cells = [];
+                for (let r = 0; r < rows; r++) {
+                    for (let cI = 0; cI < cols; cI++) {
+                        const cx = mx + cellW * (cI + 0.5);
+                        const cy = mt + cellH * (r + 0.5);
+                        if (Math.abs(cx - W / 2) < titleW / 2 && Math.abs(cy - H / 2) < titleH / 2) continue;
+                        cells.push({ cx, cy });
+                    }
+                }
+                if (cells.length >= TOTAL) {
+                    while (cells.length > TOTAL) cells.splice((Math.random() * cells.length) | 0, 1);
+                    for (let i = cells.length - 1; i > 0; i--) {
+                        const j = (Math.random() * (i + 1)) | 0;
+                        [cells[i], cells[j]] = [cells[j], cells[i]];
+                    }
+                    for (let i = 0; i < TOTAL; i++) {
+                        cards[order[i]].tx = cells[i].cx + (Math.random() * 2 - 1) * cellW * 0.08;
+                        cards[order[i]].ty = cells[i].cy + (Math.random() * 2 - 1) * cellH * 0.08;
+                        cards[order[i]].cw = Math.min(cellW * 0.86, 130);
+                    }
+                    return;
+                }
+                cols++;
             }
         }
 
         // ---------- Состояние ----------
-        let state = 0;          // 0 = сердце, 1 = конверт, 2 = карточки разлетелись
-        let heartOpen = 0;      // раскрытие сердца
-        let envAppear = 0;      // появление конверта
-        let envOpen = 0;        // открытие конверта
-        let cardFly = 0;        // разлёт карточек
+        // 0 = сердце, 1 = конверт, 2 = карточки, 3 = финал (цветы + письмо)
+        let state = 0;
+        let heartOpen = 0;
+        let envAppear = 0;
+        let envOpen = 0;
+        let cardFly = 0;
         let titleAlpha = 0;
         let focusedCard = null;
         let time = 0;
         let rotY = 0, targetRotY = 0;
+
+        // финальная сцена
+        let flowers = [];
+        let stage3Start = 0;
+        let typingStarted = false;
 
         const env = { x: 0, y: 0, w: 0, h: 0 };
         const easeOut = p => 1 - Math.pow(1 - p, 3);
@@ -143,12 +253,13 @@
 
         // ---------- Ввод ----------
         window.addEventListener('pointerdown', e => {
+            if (e.target !== canvas) return;
             window._downX = e.clientX; window._downY = e.clientY;
-            window._downT = true;
+            window._down = true;
         });
         window.addEventListener('pointerup', e => {
-            if (!window._downT) return;
-            window._downT = false;
+            if (e.target !== canvas || !window._down) return;
+            window._down = false;
             if (Math.hypot(e.clientX - window._downX, e.clientY - window._downY) > 14) return;
             const mx = e.clientX, my = e.clientY;
 
@@ -172,11 +283,200 @@
                         mx >= c.box.x - c.box.w / 2 && mx <= c.box.x + c.box.w / 2 &&
                         my >= c.box.y - c.box.h / 2 && my <= c.box.y + c.box.h / 2) {
                         focusedCard = c;
+                        c.read = true;
                         break;
                     }
                 }
             }
         });
+
+        nextBtn.addEventListener('click', () => {
+            nextBtn.style.display = 'none';
+            uiText.textContent = '';
+            state = 3;
+            stage3Start = time;
+            initFlowers();
+            stageTitle.style.display = 'block';
+            requestAnimationFrame(() => { stageTitle.style.opacity = '1'; });
+        });
+
+        // ============================================================
+        //  ЦВЕТЫ: роза, хризантема, лилия — распускаются из бутона
+        // ============================================================
+        function makeFlower(type, x, y, R, delay) {
+            const petals = [];
+            if (type === 'chrys') {
+                const layers = 4;
+                for (let L = 0; L < layers; L++) {
+                    const n = 16 - L * 3;
+                    for (let i = 0; i < n; i++) {
+                        petals.push({
+                            a: (i / n) * Math.PI * 2 + L * 0.5,
+                            len: 1 - L * 0.16,
+                            w: 0.10 + L * 0.035,
+                            start: (layers - L) * 0.14,
+                            curve: 0.22,
+                            c1: '#7c0c22', c2: '#ff4d6d', c3: '#ffb3c1'
+                        });
+                    }
+                }
+            } else if (type === 'rose') {
+                const layers = [8, 6, 5, 3];
+                layers.forEach((n, L) => {
+                    for (let i = 0; i < n; i++) {
+                        petals.push({
+                            a: (i / n) * Math.PI * 2 + L * 0.45,
+                            len: 1 - L * 0.18,
+                            w: 0.34 - L * 0.05,
+                            start: L * 0.16,
+                            curve: 0.08,
+                            c1: '#4a0610', c2: '#c9184a', c3: '#ff758f'
+                        });
+                    }
+                });
+            } else { // lily
+                for (let i = 0; i < 6; i++) {
+                    petals.push({
+                        a: (i / 6) * Math.PI * 2 + 0.3,
+                        len: 1,
+                        w: 0.30,
+                        start: i * 0.06,
+                        curve: 0.16,
+                        c1: '#d98ca0', c2: '#fff0f3', c3: '#ffffff'
+                    });
+                }
+            }
+            petals.sort((a, b) => b.start - a.start); // внешние лепестки рисуем первыми
+            return { type, x, y, R, delay, petals };
+        }
+
+        function initFlowers() {
+            flowers = [];
+            const m = Math.min(W, H);
+            const Lx = Math.max(m * 0.13, W * 0.10);
+            const Rx = W - Lx;
+            // левая группа
+            flowers.push(makeFlower('chrys', Lx, H * 0.44, m * 0.17, 0.3));
+            flowers.push(makeFlower('rose', Lx + m * 0.05, H * 0.74, m * 0.13, 1.0));
+            flowers.push(makeFlower('lily', Lx - m * 0.03, H * 0.19, m * 0.12, 1.7));
+            // правая группа (в другом порядке)
+            flowers.push(makeFlower('rose', Rx, H * 0.40, m * 0.15, 0.6));
+            flowers.push(makeFlower('lily', Rx - m * 0.05, H * 0.72, m * 0.13, 1.3));
+            flowers.push(makeFlower('chrys', Rx + m * 0.03, H * 0.17, m * 0.12, 1.9));
+        }
+
+        function drawPetal(L, Wd, curve, c1, c2, c3) {
+            const g = ctx.createLinearGradient(0, 0, 0, L);
+            g.addColorStop(0, c1);
+            g.addColorStop(0.55, c2);
+            g.addColorStop(1, c3);
+            ctx.fillStyle = g;
+            ctx.strokeStyle = 'rgba(40,0,8,0.3)';
+            ctx.lineWidth = 0.7;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(Wd, L * 0.3, Wd * 0.8 + curve * L * 0.3, L * 0.75, curve * L * 0.35, L);
+            ctx.bezierCurveTo(-Wd * 0.8 + curve * L * 0.3, L * 0.75, -Wd, L * 0.3, 0, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+        }
+
+        function drawFlower(f, t) {
+            const bloomP = clamp((t - f.delay) / 2.4, 0, 1);
+            if (bloomP <= 0) return;
+
+            // стебель и листья
+            ctx.save();
+            ctx.strokeStyle = '#2e5d2e';
+            ctx.lineWidth = Math.max(2, f.R * 0.06);
+            ctx.beginPath();
+            ctx.moveTo(f.x, H + 10);
+            ctx.quadraticCurveTo(f.x - f.R * 0.35, (H + f.y) / 2, f.x, f.y + f.R * 0.35);
+            ctx.stroke();
+            ctx.fillStyle = '#3a7a3a';
+            const leafY = (H + f.y) / 2;
+            ctx.beginPath();
+            ctx.ellipse(f.x - f.R * 0.35, leafY, f.R * 0.22, f.R * 0.09, -0.6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(f.x + f.R * 0.3, leafY + f.R * 0.3, f.R * 0.2, f.R * 0.08, 0.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // сам цветок
+            const sway = Math.sin(t * 0.8 + f.x * 0.01) * 0.04;
+            ctx.save();
+            ctx.translate(f.x, f.y);
+            ctx.rotate(sway);
+            ctx.shadowColor = 'rgba(255, 77, 109, 0.35)';
+            ctx.shadowBlur = 14;
+
+            for (const pt of f.petals) {
+                const kp = clamp((bloomP - pt.start) * 1.6, 0, 1);
+                if (kp <= 0) continue;
+                const e = easeOut(kp);
+                ctx.save();
+                // закрытый бутон: лепестки собраны вверх; раскрытие — расходятся к своим углам
+                ctx.rotate(pt.a * (0.12 + 0.88 * e));
+                drawPetal(pt.len * f.R * e, pt.w * f.R * (0.3 + 0.7 * e), pt.curve, pt.c1, pt.c2, pt.c3);
+                ctx.restore();
+            }
+
+            // сердцевина
+            ctx.shadowBlur = 0;
+            if (f.type === 'lily') {
+                for (let i = 0; i < 5; i++) {
+                    const a = (i / 5) * Math.PI * 2 + 0.5;
+                    ctx.strokeStyle = '#c96f2f';
+                    ctx.lineWidth = Math.max(1, f.R * 0.03);
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(Math.cos(a) * f.R * 0.22, Math.sin(a) * f.R * 0.22);
+                    ctx.stroke();
+                    ctx.fillStyle = '#8a4b12';
+                    ctx.beginPath();
+                    ctx.arc(Math.cos(a) * f.R * 0.22, Math.sin(a) * f.R * 0.22, f.R * 0.035, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.fillStyle = '#f5e6b8';
+                ctx.beginPath(); ctx.arc(0, 0, f.R * 0.08, 0, Math.PI * 2); ctx.fill();
+            } else if (f.type === 'rose') {
+                ctx.fillStyle = '#6d0a1e';
+                ctx.beginPath(); ctx.arc(0, 0, f.R * 0.13, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#9b1230';
+                ctx.beginPath(); ctx.arc(0, 0, f.R * 0.07, 0, Math.PI * 2); ctx.fill();
+            } else {
+                ctx.fillStyle = '#e9b23c';
+                ctx.beginPath(); ctx.arc(0, 0, f.R * 0.09, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#a86f12';
+                for (let i = 0; i < 8; i++) {
+                    const a = (i / 8) * Math.PI * 2;
+                    ctx.beginPath();
+                    ctx.arc(Math.cos(a) * f.R * 0.05, Math.sin(a) * f.R * 0.05, f.R * 0.018, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            ctx.restore();
+        }
+
+        // ---------- Печать письма ----------
+        function startTyping() {
+            typingStarted = true;
+            letterWrap.style.display = 'block';
+            requestAnimationFrame(() => { letterWrap.style.opacity = '1'; });
+            let i = 0;
+            const step = () => {
+                if (i <= LETTER.length) {
+                    letterText.textContent = LETTER.slice(0, i);
+                    i++;
+                    const ch = LETTER[i - 1] || '';
+                    const pause = ch === '\n' ? 200 : (ch === '.' || ch === ',') ? 90 : 16;
+                    setTimeout(step, pause);
+                }
+            };
+            step();
+        }
 
         // ---------- Вспомогательные ----------
         function roundRect(x, y, w, h, r) {
@@ -189,7 +489,6 @@
             ctx.arcTo(x, y, x + w, y, r);
             ctx.closePath();
         }
-
         function wrapText(text, maxWidth, font) {
             ctx.font = font;
             const words = text.split(' ');
@@ -206,7 +505,7 @@
             return lines;
         }
 
-        // ---------- Сердце: остриё вниз, раскрывается половинками ----------
+        // ---------- Сердце ----------
         function drawHeart() {
             const open = state === 0 ? 0 : easeOut(clamp(heartOpen, 0, 1));
             const fade = state === 0 ? 1 : 1 - clamp((heartOpen - 0.45) / 0.55, 0, 1);
@@ -218,15 +517,11 @@
             for (const d of digits) {
                 let x = d.hx * d.fill * heartScale;
                 const y = -(d.hy + 2.5) * d.fill * heartScale;
-
                 const side = x < 0 ? -1 : 1;
                 x += side * spread;
                 const yOff = Math.abs(d.hx) / 16 * tilt * heartScale * side * 0.55;
-
                 const z = d.zf * (1 - d.fill * 0.82) * 115 * (1 - open);
                 const persp = 900 / (900 + z);
-                const sx = W / 2 + x * persp;
-                const sy = H / 2 + (y + yOff) * persp;
 
                 const twinkle = 0.55 + 0.45 * Math.sin(time * 2 + d.phase);
                 const pulse = 1 + 0.06 * Math.sin(time * 1.4) * (1 - open);
@@ -235,7 +530,7 @@
                 ctx.font = (d.size * persp * pulse) + "px 'Consolas','Courier New',monospace";
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(d.char, sx, sy);
+                ctx.fillText(d.char, W / 2 + x * persp, H / 2 + (y + yOff) * persp);
             }
             ctx.globalAlpha = 1;
         }
@@ -252,8 +547,6 @@
             const cy = H / 2 + Math.sin(time * 0.9) * 5;
             env.x = cx; env.y = cy; env.w = w; env.h = h;
 
-            // при открытии конверт растворяется, пока карточки разлетаются
-            const openK = easeOut(clamp(envOpen, 0, 1));
             const alpha = state === 2 ? clamp(1 - (cardFly - 0.35) * 1.6, 0, 1) : 1;
             if (alpha <= 0.001) return;
 
@@ -264,7 +557,6 @@
             ctx.shadowColor = 'rgba(255,120,140,0.5)';
             ctx.shadowBlur = 30;
 
-            // корпус: состаренная бумага
             const paper = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
             paper.addColorStop(0, '#f0dcb8');
             paper.addColorStop(0.5, '#e9d2a8');
@@ -272,10 +564,8 @@
             ctx.fillStyle = paper;
             roundRect(-w / 2, -h / 2, w, h, 6);
             ctx.fill();
-
             ctx.shadowBlur = 0;
 
-            // тонкая двойная рамка и уголки-орнаменты
             ctx.strokeStyle = '#8a6a3f';
             ctx.lineWidth = 1.4;
             roundRect(-w / 2 + 7, -h / 2 + 7, w - 14, h - 14, 4);
@@ -284,7 +574,6 @@
             roundRect(-w / 2 + 11, -h / 2 + 11, w - 22, h - 22, 3);
             ctx.stroke();
 
-            // боковые клапаны (под верхним)
             ctx.fillStyle = '#e4cd9f';
             ctx.beginPath();
             ctx.moveTo(-w / 2, -h / 2); ctx.lineTo(0, 0); ctx.lineTo(-w / 2, h / 2); ctx.closePath(); ctx.fill();
@@ -299,17 +588,16 @@
             ctx.moveTo(-w / 2, h / 2); ctx.lineTo(0, 0); ctx.lineTo(w / 2, h / 2);
             ctx.stroke();
 
-            // верхний клапан — открывается вверх при клике
             const flapH = h * 0.52;
             ctx.save();
             ctx.beginPath();
             ctx.rect(-w / 2 - 2, -h / 2 - flapH, w + 4, flapH + h / 2);
             ctx.clip();
-            ctx.transform(1, 0, -0.25 * openK, 1, 0, 0); // «откидывание» клапана
+            ctx.transform(1, 0, -0.25 * envOpen, 1, 0, 0);
             ctx.fillStyle = '#dcc394';
             ctx.beginPath();
             ctx.moveTo(-w / 2, -h / 2);
-            ctx.lineTo(0, -h / 2 + flapH * (1 - openK * 0.15));
+            ctx.lineTo(0, -h / 2 + flapH * (1 - envOpen * 0.15));
             ctx.lineTo(w / 2, -h / 2);
             ctx.closePath();
             ctx.fill();
@@ -318,15 +606,13 @@
             ctx.stroke();
             ctx.restore();
 
-            // сургучная печать
             const sealY = -h / 2 + flapH;
             const sealR = w * 0.085;
-            const sealPop = 1 - openK; // печать «лопается» при открытии
+            const sealPop = 1 - envOpen;
             if (sealPop > 0.02) {
                 ctx.globalAlpha = alpha * sealPop;
-                const glint = 0.75 + 0.25 * Math.sin(time * 2.2);
                 ctx.shadowColor = 'rgba(200,20,50,0.7)';
-                ctx.shadowBlur = 14 * glint;
+                ctx.shadowBlur = 14 * (0.75 + 0.25 * Math.sin(time * 2.2));
                 ctx.fillStyle = '#b01230';
                 ctx.beginPath();
                 for (let a = 0; a <= Math.PI * 2 + 0.01; a += Math.PI / 24) {
@@ -345,14 +631,12 @@
                 ctx.globalAlpha = alpha;
             }
 
-            // надпись на конверте
             ctx.fillStyle = '#6b4f2a';
-            ctx.font = Math.round(w * 0.055) + "px 'Georgia',serif";
+            ctx.font = Math.round(w * 0.048) + "px 'Georgia',serif";
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText('To my dearest', 0, h * 0.3);
+            ctx.fillText('To my dearest Jeremy', 0, h * 0.3);
 
-            // марка в углу
             const stW = w * 0.11, stH = stW * 1.25;
             ctx.fillStyle = '#f7ecd6';
             roundRect(w / 2 - stW - 14, -h / 2 + 14, stW, stH, 2);
@@ -368,13 +652,11 @@
             ctx.globalAlpha = 1;
         }
 
-        // ---------- Разлетающиеся карточки ----------
+        // ---------- Карточки ----------
         function drawCards() {
             envOpen = clamp(envOpen + 0.03, 0, 1);
             if (envOpen >= 1) cardFly = clamp(cardFly + 0.012, 0, 1);
 
-            const cw0 = clamp(Math.min(W, H) * 0.17, 86, 150);
-            const ch0 = cw0 * 0.68;
             const cx = W / 2, cy = H / 2;
 
             for (const c of cards) {
@@ -382,14 +664,13 @@
                 c.k = k;
                 if (k <= 0.01) continue;
 
-                // траектория: из конверта наружу с дугой
                 const arc = Math.sin(k * Math.PI) * -70;
+                const bob = Math.sin(time * 1.1 + c.bobPhase) * 5;
                 c.x = cx + (c.tx - cx) * k;
                 c.y = cy + (c.ty - cy) * k + arc;
-                const bob = Math.sin(time * 1.1 + c.bobPhase) * 5;
-                const scale = 0.4 + 0.6 * k;
 
-                const cw = cw0 * scale, ch = ch0 * scale;
+                const cw = c.cw * (0.4 + 0.6 * k);
+                const ch = cw * 0.68;
                 c.box = { x: c.x, y: c.y + bob, w: cw, h: ch };
 
                 ctx.save();
@@ -403,8 +684,8 @@
                 ctx.fillStyle = grad;
                 roundRect(-cw / 2, -ch / 2, cw, ch, 8);
                 ctx.fill();
-                ctx.strokeStyle = '#a5814c';
-                ctx.lineWidth = 1.2;
+                ctx.strokeStyle = c.read ? '#d4a017' : '#a5814c';
+                ctx.lineWidth = c.read ? 2.2 : 1.2;
                 ctx.stroke();
                 ctx.lineWidth = 0.5;
                 roundRect(-cw / 2 + 4, -ch / 2 + 4, cw - 8, ch - 8, 5);
@@ -414,22 +695,20 @@
                 ctx.font = "bold " + Math.round(ch * 0.34) + "px 'Georgia',serif";
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(c.index, -cw * 0.32, 0);
+                ctx.fillText(c.index, -cw * 0.28, 0);
 
-                ctx.fillStyle = '#b01230';
                 ctx.font = Math.round(ch * 0.3) + "px serif";
-                ctx.fillText('❤', cw * 0.3, 0);
+                ctx.fillText(c.read ? '✓' : '❤', cw * 0.28, 0);
 
                 ctx.fillStyle = '#6b4f2a';
                 ctx.font = Math.round(ch * 0.13) + "px 'Georgia',serif";
-                ctx.fillText('reason', 0, -ch * 0.24);
+                ctx.fillText(c.read ? 'read with love' : 'reason', 0, -ch * 0.26);
 
                 ctx.restore();
             }
             ctx.globalAlpha = 1;
         }
 
-        // ---------- Заголовок по центру ----------
         function drawTitle() {
             if (cardFly < 0.7) return;
             titleAlpha = clamp(titleAlpha + 0.02, 0, 1);
@@ -438,21 +717,15 @@
             const pulse = 1 + 0.03 * Math.sin(time * 1.6);
             ctx.translate(W / 2, H / 2);
             ctx.scale(pulse, pulse);
-
             ctx.shadowColor = 'rgba(255, 77, 109, 0.95)';
             ctx.shadowBlur = 26;
-
             ctx.fillStyle = '#ff8fa3';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             const fs = clamp(Math.min(W, H) * 0.055, 22, 44);
             ctx.font = "bold " + fs + "px 'Georgia',serif";
-
-            const line1 = '100 Reasons';
-            const line2 = 'Why I Love You';
-            ctx.fillText(line1, 0, -fs * 0.75);
-            ctx.fillText(line2, 0, fs * 0.55);
-
+            ctx.fillText('50 Reasons', 0, -fs * 0.75);
+            ctx.fillText('Why I Love You', 0, fs * 0.55);
             ctx.shadowBlur = 12;
             ctx.fillStyle = '#ffb3c1';
             ctx.font = Math.round(fs * 0.4) + "px 'Georgia',serif";
@@ -505,21 +778,29 @@
         }
 
         // ---------- Основной цикл ----------
-        function animate() {
+        let lastT = 0;
+        function animate(ts) {
             requestAnimationFrame(animate);
             time += 0.016;
 
             if (state === 0) targetRotY = Math.sin(time * 0.35) * 0.25;
             rotY += (targetRotY - rotY) * 0.12;
 
-            if (state >= 1) heartOpen = clamp(heartOpen + 0.022, 0, 1);
+            if (state >= 1 && state <= 2) heartOpen = clamp(heartOpen + 0.022, 0, 1);
 
             ctx.clearRect(0, 0, W, H);
 
-            drawHeart();
-            if (state >= 1 && heartOpen > 0.3) drawEnvelope();
-            if (state === 2) { drawCards(); drawTitle(); }
-            if (focusedCard) drawFocused();
+            if (state <= 2) {
+                drawHeart();
+                if (state >= 1 && heartOpen > 0.3) drawEnvelope();
+                if (state === 2) { drawCards(); drawTitle(); }
+            } else if (state === 3) {
+                // цветы распускаются; когда все раскрылись — начинается письмо
+                for (const f of flowers) drawFlower(f, time - stage3Start);
+                const allBloomed = flowers.length && flowers.every(f => time - stage3Start > f.delay + 2.4);
+                if (allBloomed && !typingStarted) startTyping();
+            }
+            if (focusedCard && state === 2) drawFocused();
         }
 
         function resize() {
@@ -532,11 +813,12 @@
             heartScale = Math.min(W, H) * 0.028;
             buildDigits();
             layoutCards();
+            if (state === 3) initFlowers();
         }
 
         window.addEventListener('resize', resize);
         resize();
-        animate();
+        requestAnimationFrame(animate);
     </script>
 </body>
 </html>
