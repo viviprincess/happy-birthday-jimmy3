@@ -66,7 +66,6 @@
         window.addEventListener('resize', resize);
         resize();
 
-        // 1. 100 LONG-DISTANCE REASONS WHY I LOVE YOU
         const reasons = new Array(
             "Your incredible smile on video calls", "The way you look at me through the screen", "Your sense of humor",
             "How safe my heart feels with you", "Your endless support from miles away", "The sound of your voice",
@@ -105,10 +104,9 @@
             "Being my soulmate", "Simply because you are you"
         );
 
-        // 2. CREATE 3D HEART PARTICLES (0s and 1s)
         const digits = new Array();
         const colors = new Array('#ff0a37', '#ff1e56', '#ff4d6d', '#ff758f', '#d90429');
-        const totalDigits = 1800;
+        const totalDigits = 1600;
         const heartScale = 14.5;
 
         for (let i = 0; i < totalDigits; i++) {
@@ -134,7 +132,6 @@
             });
         }
 
-        // 3. CREATE 100 3D REASON CARDS (Fibonacci Sphere)
         const cards = new Array();
         for (let i = 0; i < reasons.length; i++) {
             const phi = Math.acos(-1 + (2 * i) / reasons.length);
@@ -156,12 +153,10 @@
             });
         }
 
-        // 4. STATE & INTERACTION
         let state = 0;
         let heartOpenProgress = 0;
         let envelopeScale = 0;
         let flapOpenProgress = 0;
-        let cardsBurstProgress = 0;
         let focusedCard = null;
 
         let rotY = 0;
@@ -204,7 +199,7 @@
             const my = e.clientY;
 
             if (state === 0) {
-                const heartRadius = Math.min(W, H) * 0.38;
+                const heartRadius = Math.min(W, H) * 0.42;
                 if (Math.hypot(mx - W / 2, my - H / 2) <= heartRadius) {
                     state = 1;
                     targetRotX = 0;
@@ -224,3 +219,7 @@
                     return;
                 }
                 for (let i = sortedDrawList.length - 1; i >= 0; i--) {
+                    const item = sortedDrawList.at(i);
+                    if (item && item.type === 'card' && item.card.screenBox) {
+                        const sb = item.card.screenBox;
+                        if (mx >= sb.x - sb.w / 2 && mx <= sb.x + sb.w / 2 &&
