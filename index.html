@@ -188,8 +188,7 @@ Vivi`;
             });
         }
 
-        // Сетка без наложений: у каждой карточки своя ячейка,
-        // центральный прямоугольник с заголовком не занимают
+        // Сетка без наложений: у каждой карточки своя ячейка
         function layoutCards() {
             const order = cards.map((c, i) => i);
             for (let i = order.length - 1; i > 0; i--) {
@@ -242,7 +241,6 @@ Vivi`;
         let time = 0;
         let rotY = 0, targetRotY = 0;
 
-        // финальная сцена
         let flowers = [];
         let stage3Start = 0;
         let typingStarted = false;
@@ -346,7 +344,7 @@ Vivi`;
                     });
                 }
             }
-            petals.sort((a, b) => b.start - a.start); // внешние лепестки рисуем первыми
+            petals.sort((a, b) => b.start - a.start);
             return { type, x, y, R, delay, petals };
         }
 
@@ -355,11 +353,9 @@ Vivi`;
             const m = Math.min(W, H);
             const Lx = Math.max(m * 0.13, W * 0.10);
             const Rx = W - Lx;
-            // левая группа
             flowers.push(makeFlower('chrys', Lx, H * 0.44, m * 0.17, 0.3));
             flowers.push(makeFlower('rose', Lx + m * 0.05, H * 0.74, m * 0.13, 1.0));
             flowers.push(makeFlower('lily', Lx - m * 0.03, H * 0.19, m * 0.12, 1.7));
-            // правая группа (в другом порядке)
             flowers.push(makeFlower('rose', Rx, H * 0.40, m * 0.15, 0.6));
             flowers.push(makeFlower('lily', Rx - m * 0.05, H * 0.72, m * 0.13, 1.3));
             flowers.push(makeFlower('chrys', Rx + m * 0.03, H * 0.17, m * 0.12, 1.9));
@@ -404,7 +400,7 @@ Vivi`;
             ctx.fill();
             ctx.restore();
 
-            // сам цветок
+            // цветок
             const sway = Math.sin(t * 0.8 + f.x * 0.01) * 0.04;
             ctx.save();
             ctx.translate(f.x, f.y);
@@ -417,7 +413,6 @@ Vivi`;
                 if (kp <= 0) continue;
                 const e = easeOut(kp);
                 ctx.save();
-                // закрытый бутон: лепестки собраны вверх; раскрытие — расходятся к своим углам
                 ctx.rotate(pt.a * (0.12 + 0.88 * e));
                 drawPetal(pt.len * f.R * e, pt.w * f.R * (0.3 + 0.7 * e), pt.curve, pt.c1, pt.c2, pt.c3);
                 ctx.restore();
@@ -656,6 +651,10 @@ Vivi`;
         function drawCards() {
             envOpen = clamp(envOpen + 0.03, 0, 1);
             if (envOpen >= 1) cardFly = clamp(cardFly + 0.012, 0, 1);
+            // кнопка появляется, как только карточки долетели до своих мест
+            if (state === 2 && cardFly >= 1 && nextBtn.style.display !== 'block') {
+                nextBtn.style.display = 'block';
+            }
 
             const cx = W / 2, cy = H / 2;
 
@@ -778,8 +777,7 @@ Vivi`;
         }
 
         // ---------- Основной цикл ----------
-        let lastT = 0;
-        function animate(ts) {
+        function animate() {
             requestAnimationFrame(animate);
             time += 0.016;
 
@@ -795,7 +793,6 @@ Vivi`;
                 if (state >= 1 && heartOpen > 0.3) drawEnvelope();
                 if (state === 2) { drawCards(); drawTitle(); }
             } else if (state === 3) {
-                // цветы распускаются; когда все раскрылись — начинается письмо
                 for (const f of flowers) drawFlower(f, time - stage3Start);
                 const allBloomed = flowers.length && flowers.every(f => time - stage3Start > f.delay + 2.4);
                 if (allBloomed && !typingStarted) startTyping();
