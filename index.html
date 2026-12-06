@@ -5,40 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>3D Binary Heart: 100 Reasons Why I Love You</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         html, body {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
+            width: 100%; height: 100%; overflow: hidden;
             background-color: #000000;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-            touch-action: none;
+            user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none;
         }
-        canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-        }
+        canvas { display: block; width: 100%; height: 100%; }
         #ui {
-            position: fixed;
-            bottom: 28px;
-            left: 0;
-            width: 100%;
-            text-align: center;
-            color: #ff4d6d;
-            font-size: 18px;
-            font-weight: 500;
-            letter-spacing: 0.8px;
-            pointer-events: none;
+            position: fixed; bottom: 28px; left: 0; width: 100%;
+            text-align: center; color: #ff4d6d; font-size: 18px; font-weight: 500;
+            letter-spacing: 0.8px; pointer-events: none;
             text-shadow: 0 0 14px rgba(255, 0, 68, 0.9);
-            padding: 0 16px;
-            z-index: 10;
+            padding: 0 16px; z-index: 10;
         }
     </style>
 </head>
@@ -66,7 +46,7 @@
         window.addEventListener('resize', resize);
         resize();
 
-        const reasons = new Array(
+        const reasons = [
             "Your incredible smile on video calls", "The way you look at me through the screen", "Your sense of humor",
             "How safe my heart feels with you", "Your endless support from miles away", "The sound of your voice",
             "Our late-night conversations", "How close we feel despite the distance", "How you understand me without words",
@@ -102,10 +82,10 @@
             "How you keep your promises", "Your playful teasing", "The way you light up my world",
             "Your dedication to our relationship", "How you love me unconditionally", "Being my best friend",
             "Being my soulmate", "Simply because you are you"
-        );
+        ];
 
-        const digits = new Array();
-        const colors = new Array('#ff0a37', '#ff1e56', '#ff4d6d', '#ff758f', '#d90429');
+        const digits = [];
+        const colors = ['#ff0a37', '#ff1e56', '#ff4d6d', '#ff758f', '#d90429'];
         const totalDigits = 1600;
         const heartScale = 14.5;
 
@@ -121,18 +101,15 @@
             const z = (Math.random() * 2 - 1) * maxZ;
 
             digits.push({
-                x: x,
-                y: y,
-                z: z,
-                isLeft: x < 0,
+                x: x, y: y, z: z,
                 char: Math.random() > 0.5 ? '1' : '0',
-                color: colors.at(i % colors.length),
+                color: colors[i % colors.length],
                 size: 13 + Math.random() * 7,
                 phase: Math.random() * Math.PI * 2
             });
         }
 
-        const cards = new Array();
+        const cards = [];
         for (let i = 0; i < reasons.length; i++) {
             const phi = Math.acos(-1 + (2 * i) / reasons.length);
             const theta = Math.sqrt(reasons.length * Math.PI) * phi;
@@ -140,45 +117,40 @@
 
             cards.push({
                 index: i + 1,
-                text: reasons.at(i),
+                text: reasons[i],
                 tx: radius * Math.cos(theta) * Math.sin(phi),
                 ty: radius * Math.sin(theta) * Math.sin(phi),
                 tz: radius * Math.cos(phi),
-                x: 0,
-                y: -20,
-                z: 0,
+                x: 0, y: -20, z: 0,
                 scale: 0,
                 floatPhase: Math.random() * Math.PI * 2,
                 screenBox: null
             });
         }
 
-        let state = 0;
-        let heartOpenProgress = 0;
-        let envelopeScale = 0;
-        let flapOpenProgress = 0;
+        let state = 0;              // 0 = heart, 1 = envelope, 2 = cards
+        let heartOpenProgress = 0;  // 0..1 — сердце исчезает
+        let envelopeScale = 0;      // 0..1 — конверт появляется
+        let letterRise = 0;         // 0..1 — письмо вылетает из конверта
         let focusedCard = null;
+        let time = 0;
 
-        let rotY = 0;
-        let rotX = 0;
-        let targetRotY = 0;
-        let targetRotX = 0;
-        let isDragging = false;
-        let downX = 0;
-        let downY = 0;
-        let prevX = 0;
-        let prevY = 0;
+        let rotY = 0, rotX = 0, targetRotY = 0, targetRotX = 0;
+        let autoRot = 0;
+        let isDragging = false, downX = 0, downY = 0, prevX = 0, prevY = 0;
 
-        let envelopeHitBox = { x: 0, y: 0, w: 0, h: 0 };
-        let sortedDrawList = new Array();
+        const envelopeHitBox = { x: 0, y: 0, w: 0, h: 0 };
+        let sortedDrawList = [];
 
-        window.addEventListener('pointerdown', function(e) {
+        const easeOut = p => 1 - Math.pow(1 - p, 3);
+
+        window.addEventListener('pointerdown', function (e) {
             isDragging = true;
             downX = prevX = e.clientX;
             downY = prevY = e.clientY;
         });
 
-        window.addEventListener('pointermove', function(e) {
+        window.addEventListener('pointermove', function (e) {
             if (!isDragging) return;
             const dx = e.clientX - prevX;
             const dy = e.clientY - prevY;
@@ -190,7 +162,7 @@
             targetRotX = Math.max(-0.85, Math.min(0.85, targetRotX));
         });
 
-        window.addEventListener('pointerup', function(e) {
+        window.addEventListener('pointerup', function (e) {
             isDragging = false;
             const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
             if (dist > 12) return;
@@ -214,12 +186,260 @@
                     uiText.textContent = "Drag to rotate • Click any card to read ✨";
                 }
             } else if (state === 2) {
-                if (focusedCard) {
-                    focusedCard = null;
-                    return;
-                }
+                if (focusedCard) { focusedCard = null; return; }
                 for (let i = sortedDrawList.length - 1; i >= 0; i--) {
-                    const item = sortedDrawList.at(i);
+                    const item = sortedDrawList[i];
                     if (item && item.type === 'card' && item.card.screenBox) {
                         const sb = item.card.screenBox;
                         if (mx >= sb.x - sb.w / 2 && mx <= sb.x + sb.w / 2 &&
+                            my >= sb.y - sb.h / 2 && my <= sb.y + sb.h / 2) {
+                            if (item.card.scale > 0.95) { focusedCard = item.card; }
+                            break;
+                        }
+                    }
+                }
+            }
+        });
+
+        // ---- Проекция 3D -> 2D ----
+        function project(x, y, z) {
+            const cy = Math.cos(rotY), sy = Math.sin(rotY);
+            const x1 = x * cy + z * sy;
+            const z1 = -x * sy + z * cy;
+
+            const cx = Math.cos(rotX), sx = Math.sin(rotX);
+            const y1 = y * cx - z1 * sx;
+            const z2 = y * sx + z1 * cx;
+
+            const persp = 900 / (900 + z2);
+            return { x: W / 2 + x1 * persp, y: H / 2 + y1 * persp, s: persp, z: z2 };
+        }
+
+        function wrapText(text, maxWidth) {
+            const words = text.split(' ');
+            const lines = [];
+            let line = '';
+            for (const word of words) {
+                const test = line ? line + ' ' + word : word;
+                if (ctx.measureText(test).width > maxWidth && line) {
+                    lines.push(line);
+                    line = word;
+                } else line = test;
+            }
+            if (line) lines.push(line);
+            return lines;
+        }
+
+        function roundRect(x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        }
+
+        // ---- Сердце из 0 и 1 ----
+        function drawDigits() {
+            const shrink = state === 0 ? 1 : Math.max(0, 1 - heartOpenProgress);
+            if (shrink <= 0) return;
+
+            for (const d of digits) {
+                const p = project(d.x * shrink, d.y * shrink, d.z * shrink);
+                if (p.z > 850) continue;
+
+                const twinkle = 0.55 + 0.45 * Math.sin(time * 2 + d.phase);
+                const pulse = 1 + 0.06 * Math.sin(time * 1.4);
+                const size = d.size * p.s * pulse * shrink;
+                ctx.globalAlpha = twinkle * shrink;
+                ctx.fillStyle = d.color;
+                ctx.font = size + "px 'Consolas','Courier New',monospace";
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(d.char, p.x, p.y);
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        // ---- Конверт ----
+        function drawEnvelope() {
+            envelopeScale = Math.min(1, envelopeScale + 0.03);
+            const s = easeOut(envelopeScale);
+
+            const w = Math.min(W, H) * 0.5;
+            const h = w * 0.62;
+            const cx = W / 2;
+            const cy = H / 2;
+            envelopeHitBox.x = cx; envelopeHitBox.y = cy;
+            envelopeHitBox.w = w; envelopeHitBox.h = h;
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(s, s);
+            ctx.globalAlpha = state === 1 ? 1 : Math.max(0, 1 - letterRise);
+
+            // корпус конверта
+            const grad = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+            grad.addColorStop(0, '#2a0a12');
+            grad.addColorStop(1, '#5c0f22');
+            ctx.fillStyle = grad;
+            roundRect(-w / 2, -h / 2, w, h, 10);
+            ctx.fill();
+            ctx.strokeStyle = '#ff4d6d';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // верхний клапан
+            const flap = state === 2 ? easeOut(Math.min(1, letterRise * 2)) : 0;
+            ctx.fillStyle = '#7a1230';
+            ctx.beginPath();
+            ctx.moveTo(-w / 2, -h / 2);
+            ctx.lineTo(0, -h / 2 + h * (0.55 - 0.55 * flap));
+            ctx.lineTo(w / 2, -h / 2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // письмо
+            const rise = easeOut(letterRise) * H * 0.8;
+            ctx.fillStyle = '#fff0f3';
+            roundRect(-w * 0.38, -h * 0.35 - rise, w * 0.76, h * 0.7, 6);
+            ctx.fill();
+            if (rise > 10) {
+                ctx.fillStyle = '#d90429';
+                ctx.font = "20px 'Segoe UI',sans-serif";
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('For You ❤', 0, -rise);
+            }
+
+            ctx.restore();
+            ctx.globalAlpha = 1;
+        }
+
+        // ---- Карточки ----
+        function drawCards() {
+            sortedDrawList = [];
+
+            for (let i = 0; i < cards.length; i++) {
+                const c = cards[i];
+                if (focusedCard && focusedCard !== c) continue;
+
+                // плавное появление с задержкой
+                const appear = easeOut(Math.max(0, Math.min(1, (letterRise - i * 0.004) * 4)));
+                c.scale = appear;
+                if (c.scale <= 0.01) continue;
+
+                const fy = Math.sin(time * 1.2 + c.floatPhase) * 8;
+                const p = project(c.x, c.ty + fy, c.z);
+                const size = p.s * c.scale;
+
+                const cw = 150 * size;
+                const ch = 95 * size;
+                c.screenBox = { x: p.x, y: p.y, w: cw, h: ch };
+                sortedDrawList.push({ type: 'card', card: c, z: p.z, p: p, size: size });
+            }
+
+            sortedDrawList.sort((a, b) => b.z - a.z);
+
+            for (const item of sortedDrawList) {
+                const c = item.card, p = item.p, size = item.size;
+                const cw = 150 * size, ch = 95 * size;
+
+                ctx.save();
+                ctx.globalAlpha = c.scale;
+                const grad = ctx.createLinearGradient(p.x - cw / 2, p.y - ch / 2, p.x + cw / 2, p.y + ch / 2);
+                grad.addColorStop(0, '#3d0a17');
+                grad.addColorStop(1, '#8f1638');
+                ctx.fillStyle = grad;
+                roundRect(p.x - cw / 2, p.y - ch / 2, cw, ch, 10 * size);
+                ctx.fill();
+                ctx.strokeStyle = '#ff758f';
+                ctx.lineWidth = Math.max(1, 1.5 * size);
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffd9e0';
+                ctx.font = Math.max(8, 22 * size) + "px 'Georgia',serif";
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(c.index, p.x, p.y - ch * 0.28);
+                ctx.font = Math.max(7, 13 * size) + "px 'Segoe UI',sans-serif";
+                ctx.fillText('❤', p.x, p.y + ch * 0.05);
+                ctx.restore();
+            }
+        }
+
+        function drawFocused() {
+            const c = focusedCard;
+            if (!c) return;
+
+            // затемнение фона
+            ctx.fillStyle = 'rgba(0,0,0,0.75)';
+            ctx.fillRect(0, 0, W, H);
+
+            const cw = Math.min(W * 0.8, 460);
+            ctx.font = "22px 'Segoe UI',sans-serif";
+            const lines = wrapText(c.text, cw - 50);
+            const ch = 130 + lines.length * 32;
+
+            const cx = W / 2, cy = H / 2;
+
+            const grad = ctx.createLinearGradient(cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2);
+            grad.addColorStop(0, '#fff5f7');
+            grad.addColorStop(1, '#ffe0e8');
+            ctx.fillStyle = grad;
+            roundRect(cx - cw / 2, cy - ch / 2, cw, ch, 16);
+            ctx.fill();
+            ctx.strokeStyle = '#d90429';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#d90429';
+            ctx.font = "bold 40px 'Georgia',serif";
+            ctx.fillText(c.index, cx, cy - ch / 2 + 55);
+
+            ctx.fillStyle = '#4a0d1c';
+            ctx.font = "22px 'Segoe UI',sans-serif";
+            ctx.textBaseline = 'top';
+            lines.forEach((line, i) => ctx.fillText(line, cx, cy - ch / 2 + 85 + i * 32));
+
+            ctx.fillStyle = '#a4525f';
+            ctx.font = "14px 'Segoe UI',sans-serif";
+            ctx.fillText('tap anywhere to close', cx, cy + ch / 2 - 22);
+            ctx.textBaseline = 'middle';
+        }
+
+        // ---- Основной цикл ----
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.016;
+
+            if (state === 0) { // лёгкое «дыхание» сердца
+                targetRotY = Math.sin(time * 0.35) * 0.25;
+            }
+            if (state === 2 && !isDragging && !focusedCard) {
+                autoRot += 0.0022;
+                targetRotY = autoRot;
+                targetRotX = Math.sin(autoRot * 0.6) * 0.15;
+            }
+
+            rotY += (targetRotY - rotY) * 0.12;
+            rotX += (targetRotX - rotX) * 0.12;
+
+            if (state >= 1) heartOpenProgress = Math.min(1, heartOpenProgress + 0.04);
+            if (state === 2) letterRise = Math.min(1, letterRise + 0.02);
+
+            ctx.clearRect(0, 0, W, H);
+
+            drawDigits();
+            if (state >= 1) drawEnvelope();
+            if (state === 2 && letterRise > 0.35) drawCards();
+            if (focusedCard) drawFocused();
+        }
+
+        animate();
+    </script>
+</body>
+</html>
