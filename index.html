@@ -43,48 +43,48 @@
         import * as THREE from 'three';
         import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-        // --- 1. 100 REASONS WHY I LOVE YOU ---
+        // 1. 100 LONG-DISTANCE REASONS WHY I LOVE YOU
         const rawReasons = [
-            "Your incredible smile", "The way you look at me", "Your sense of humor",
-            "How safe I feel in your arms", "Your endless support", "The sound of your voice",
-            "Our late-night conversations", "Your warm, tight hugs", "How you understand me without words",
+            "Your incredible smile on video calls", "The way you look at me through the screen", "Your sense of humor",
+            "How safe my heart feels with you", "Your endless support from miles away", "The sound of your voice",
+            "Our late-night conversations", "How close we feel despite the distance", "How you understand me without words",
             "Your kindness and patience", "The sound of your laugh", "Your ambition and drive",
-            "How you make me feel special", "That I can truly be myself with you", "Your strong hands",
-            "Your ability to cheer me up", "Our shared dreams for the future", "Your honesty and loyalty",
-            "How you take care of me", "Every single day we spend together",
-            "Your adorable sleepy face", "The way you hold my hand", "Your passion for what you love",
-            "How hard you work", "Your gentle touch", "The way you listen to me",
+            "How you make me feel special every day", "That I can truly be myself with you", "Your sweet voice notes",
+            "Your ability to cheer me up anytime", "Our shared dreams for the future", "Your honesty and loyalty",
+            "How you take care of me from afar", "Every single day we talk",
+            "Your adorable sleepy face on FaceTime", "How you make the miles feel like nothing", "Your passion for what you love",
+            "How hard you work for our future", "Your gentle words", "The way you always listen to me",
             "Your sparkling eyes", "How you always know what to say", "Your respect for others",
-            "Our inside jokes", "The way you kiss my forehead", "Your calmness during stressful times",
-            "How handsome you look every day", "Your adventurous spirit", "The way you protect me",
+            "Our inside jokes", "How you never let time zones stop us", "Your calmness during stressful times",
+            "How handsome you look every day", "Your adventurous spirit", "How you always protect my peace",
             "Your thoughtfulness", "How you remember the little things", "Your confidence",
-            "The peace I feel when you're near", "Your infectious energy",
-            "How you inspire me to be better", "Your generosity", "The way you dance with me",
+            "The peace I feel just hearing from you", "Your infectious energy",
+            "How you inspire me to be better", "Your generosity", "How we watch movies together online",
             "Your patience when I'm moody", "How you make ordinary days magical", "Your intelligence",
-            "The way you say my name", "Your loyalty to people you love", "Our spontaneous road trips",
-            "How you never give up", "Your comforting presence", "The way you celebrate my wins",
-            "Your humility", "How easy it is to talk to you", "Your warmth on cold days",
-            "The way you look at me across a room", "Your creativity", "How you prioritize us",
-            "Your silly side", "The trust we have built",
-            "How you make me laugh until I cry", "Your determination", "The way you brush my hair back",
-            "Your open-mindedness", "How you accept all my flaws", "Your soothing heartbeat",
+            "The way you say my name", "Your loyalty to people you love", "Planning all our future trips together",
+            "How you never give up on us", "Your comforting messages", "The way you celebrate my wins",
+            "Your humility", "How easy it is to talk to you for hours", "The warmth in every text you send",
+            "How my heart skips when you call", "Your creativity", "How you always prioritize us",
+            "Your silly side", "The unbreakable trust we have built",
+            "How you make me laugh until I cry", "Your determination", "Counting down the days until we meet",
+            "Your open-mindedness", "How you accept all my flaws", "Falling asleep on call with you",
             "The way you surprise me", "Your reliability", "How you brighten my darkest days",
-            "Your charming personality", "The way you value my opinion", "Our quiet moments together",
-            "How you always try your best", "Your empathy", "The way you pull me closer",
+            "Your charming personality", "The way you value my opinion", "Our quiet moments on video call",
+            "How you always try your best", "Your empathy", "How worth it the distance is for you",
             "Your great taste in music", "How you make me feel cherished", "Your positive outlook",
             "The way you encourage my dreams", "Your strength of character",
-            "How you make time for me", "Your sweet good morning texts", "The way you care for my happiness",
+            "How you always make time for me", "Your sweet good morning texts", "The way you care for my happiness",
             "Your wisdom", "How effortless love feels with you", "Your irresistible charm",
-            "The way you look out for me", "Your sincerity", "How proud I am to call you mine",
+            "The way you check in on me", "Your sincerity", "How proud I am to call you mine",
             "Your tenderness", "The way you fit right into my life", "Your forgiveness",
             "How you keep your promises", "Your playful teasing", "The way you light up my world",
-            "Your dedication", "How you love me unconditionally", "Being my best friend",
+            "Your dedication to our relationship", "How you love me unconditionally", "Being my best friend",
             "Being my soulmate", "Simply because you are you"
         ];
 
         const reasons = rawReasons.map((text, index) => `Reason #${index + 1}\n${text}`);
 
-        // --- 2. SCENE, CAMERA & RENDERER SETUP ---
+        // 2. SCENE, CAMERA & RENDERER
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
         camera.position.set(0, 0, 14);
@@ -99,7 +99,6 @@
         controls.maxDistance = 26;
         controls.minDistance = 3.5;
 
-        // Lighting
         const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
         scene.add(ambientLight);
 
@@ -111,7 +110,7 @@
         backLight.position.set(0, 0, -4);
         scene.add(backLight);
 
-        // --- 3. CREATE 3D HEART (TWO HALVES) ---
+        // 3. CREATE 3D HEART (TWO HALVES)
         function createHalfHeartShape(isLeft) {
             const shape = new THREE.Shape();
             const dir = isLeft ? -1 : 1;
@@ -157,7 +156,7 @@
         heartGroup.add(rightPivot);
         scene.add(heartGroup);
 
-        // --- 4. CREATE ENVELOPE & MAIN LETTER INSIDE ---
+        // 4. ENVELOPE & MAIN LETTER
         const letterGroup = new THREE.Group();
         letterGroup.position.set(0, -0.2, -0.2);
         letterGroup.scale.set(0.01, 0.01, 0.01);
@@ -207,8 +206,3 @@
             ctx.textBaseline = 'middle';
 
             if (isMainLetter) {
-                ctx.font = 'bold 34px Georgia, serif';
-                const lines = text.split('\n');
-                lines.forEach((l, i) => {
-                    ctx.fillText(l, canvas.width / 2, 110 + i * 52);
-                });
