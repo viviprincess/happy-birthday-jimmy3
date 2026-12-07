@@ -20,15 +20,17 @@
             text-shadow: 0 0 14px rgba(255, 0, 68, 0.9);
             padding: 0 16px; z-index: 10;
         }
-        #nextBtn {
-            position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%);
-            display: none; z-index: 20;
+        #nextBtn, #skipBtn, #finaleBtn {
+            position: fixed; left: 50%; transform: translateX(-50%);
+            display: none; z-index: 30;
             background: linear-gradient(135deg, #d90429, #ff4d6d);
             color: #fff; border: none; border-radius: 30px;
             padding: 14px 28px; font-size: 18px; font-family: 'Georgia', serif;
             box-shadow: 0 0 24px rgba(255, 77, 109, 0.8);
             cursor: pointer; animation: btnPulse 1.4s ease-in-out infinite;
         }
+        #nextBtn, #finaleBtn { bottom: 64px; }
+        #skipBtn { bottom: 24px; padding: 10px 22px; font-size: 15px; opacity: 0.9; }
         @keyframes btnPulse {
             0%, 100% { transform: translateX(-50%) scale(1); }
             50%      { transform: translateX(-50%) scale(1.07); }
@@ -69,28 +71,252 @@
             text-align: center; color: #b01230; font-size: 22px;
             letter-spacing: 6px; margin-bottom: 14px;
         }
-        #letterText {
-            white-space: pre-wrap; word-wrap: break-word;
-        }
+        #letterText { white-space: pre-wrap; word-wrap: break-word; }
         #letterText::after {
-            content: '▌';
-            color: #b01230;
+            content: '▌'; color: #b01230;
             animation: blink 0.9s steps(1) infinite;
         }
+        #letterText.done::after { display: none; }
         @keyframes blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+
+        /* ---------- ГАЛЕРЕЯ-КАРУСЕЛЬ ---------- */
+        #galleryWrap {
+            position: fixed; inset: 0; z-index: 14;
+            display: none; opacity: 0; transition: opacity 1.4s ease;
+            flex-direction: column; align-items: center; justify-content: center;
+        }
+        .deco {
+            position: fixed; top: 0; height: 100%; width: 150px;
+            z-index: 1; pointer-events: none; opacity: 0.8;
+        }
+        #decoL { left: 0; }
+        #decoR { right: 0; transform: scaleX(-1); }
+        #galTitle {
+            margin-top: 24px; text-align: center; z-index: 2;
+            font-family: 'Georgia', serif; font-weight: bold;
+            font-size: clamp(26px, 5.5vw, 46px);
+            background: linear-gradient(120deg, #ffb3c1, #fff0f3 40%, #ff4d6d 75%, #ffd166);
+            -webkit-background-clip: text; background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 16px rgba(255, 77, 109, 0.85));
+        }
+        #galHint {
+            text-align: center; color: #ffb3c1; font-family: 'Georgia', serif;
+            font-style: italic; font-size: 15px; margin-top: 6px; z-index: 2;
+            text-shadow: 0 0 10px rgba(255, 77, 109, 0.8);
+        }
+        .gallery-stage {
+            display: flex; align-items: center; justify-content: center;
+            gap: 16px; width: 100%; max-width: 820px; padding: 0 8px; z-index: 2;
+        }
+        .gal-nav {
+            background: linear-gradient(135deg, #d90429, #ff4d6d);
+            color: #fff; border: none; border-radius: 50%;
+            width: 50px; height: 50px; font-size: 26px; line-height: 1;
+            cursor: pointer; flex: 0 0 auto;
+            box-shadow: 0 0 18px rgba(255, 77, 109, 0.7);
+        }
+        #galFrame {
+            width: min(66vw, 540px); height: min(54vh, 470px);
+            background: #f7ecd6; border: 10px solid #f7ecd6; border-radius: 4px;
+            box-shadow: 0 14px 44px rgba(0,0,0,0.65), 0 0 30px rgba(255,77,109,0.25);
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; cursor: pointer; flex: 0 1 auto;
+            transition: transform 0.25s ease;
+        }
+        #galFrame:hover { transform: scale(1.02); }
+        #galImg {
+            max-width: 100%; max-height: 100%; object-fit: contain;
+            display: block; transition: opacity 0.28s ease;
+        }
+        .caption-box {
+            margin-top: 16px; text-align: center; z-index: 2;
+            max-width: min(80vw, 560px);
+            background: rgba(247, 236, 214, 0.12);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 179, 193, 0.35);
+            border-radius: 16px; padding: 12px 20px;
+        }
+        #galCap {
+            font-family: 'Georgia', serif; font-style: italic;
+            color: #ffe3ea; font-size: 17px; margin: 0;
+            text-shadow: 0 0 10px rgba(255, 77, 109, 0.7);
+            transition: opacity 0.28s ease;
+        }
+        #galCounter {
+            margin-top: 8px; color: #ffb3c1; font-size: 14px; letter-spacing: 2px;
+        }
+
+        /* ---------- Просмотр фото ---------- */
+        #lightbox {
+            position: fixed; inset: 0; z-index: 40;
+            display: none;
+            background: rgba(8, 2, 5, 0.94);
+            flex-direction: column; align-items: center; justify-content: center;
+        }
+        #lbImg {
+            max-width: 88vw; max-height: 62vh;
+            border: 6px solid #f7ecd6; border-radius: 4px;
+            box-shadow: 0 0 70px rgba(255, 77, 109, 0.5);
+        }
+        #lbCap {
+            margin-top: 18px; color: #ffb3c1;
+            font-family: 'Georgia', serif; font-style: italic;
+            font-size: 18px; text-align: center; max-width: 82vw;
+            text-shadow: 0 0 12px rgba(255, 77, 109, 0.9);
+        }
+        #lbNav { margin-top: 20px; display: flex; gap: 16px; }
+        #lbNav button {
+            background: linear-gradient(135deg, #d90429, #ff4d6d);
+            color: #fff; border: none; border-radius: 24px;
+            padding: 10px 22px; font-size: 16px;
+            font-family: 'Georgia', serif; cursor: pointer;
+            box-shadow: 0 0 18px rgba(255, 77, 109, 0.7);
+        }
+        #lbClose {
+            position: absolute; top: 16px; right: 16px;
+            background: rgba(255, 77, 109, 0.25);
+            color: #ffb3c1; border: 1px solid #ff4d6d;
+            border-radius: 50%; width: 44px; height: 44px;
+            font-size: 20px; cursor: pointer;
+        }
+
+        /* ---------- Финал «I love you» ---------- */
+        #loveWrap {
+            position: fixed; inset: 0; z-index: 25;
+            display: none; pointer-events: none;
+            flex-direction: column; align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 1.8s ease;
+        }
+        #loveText {
+            font-family: 'Georgia', serif; font-weight: bold;
+            font-size: clamp(38px, 9vw, 84px);
+            text-align: center; line-height: 1.15;
+            background: linear-gradient(120deg, #ffb3c1, #fff0f3 40%, #ff4d6d 75%, #ffd166);
+            -webkit-background-clip: text; background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 24px rgba(255, 77, 109, 0.95));
+            animation: lovePulse 1.5s ease-in-out infinite;
+        }
+        #loveSub {
+            margin-top: 22px; color: #ffb3c1; font-family: 'Georgia', serif;
+            font-style: italic; font-size: clamp(15px, 3vw, 21px);
+            text-shadow: 0 0 12px rgba(255, 77, 109, 0.9);
+        }
+        @keyframes lovePulse {
+            0%, 100% { transform: scale(1); }
+            50%      { transform: scale(1.05); }
+        }
+
         @media (max-width: 700px) {
             #letterWrap { width: 72vw; top: 24vh; }
             #letterCard { font-size: 16px; padding: 20px 18px 28px; }
+            .deco { display: none; }
+            #galFrame { width: 74vw; height: 46vh; border-width: 7px; }
+            .gal-nav { width: 42px; height: 42px; font-size: 22px; }
         }
     </style>
 </head>
 <body>
     <div id="ui">Click the heart to open ❤️</div>
     <canvas id="scene"></canvas>
-    <button id="nextBtn">Continue to your final letter →</button>
+    <button id="nextBtn">Continue to our memories 📸</button>
+    <button id="skipBtn">Skip typing ⏩</button>
+    <button id="finaleBtn">One last thing… ❤</button>
 
     <div id="stageTitle">Happy Birthday<br>to my favorite person</div>
 
+    <!-- ГАЛЕРЕЯ -->
+    <div id="galleryWrap">
+        <svg class="deco" id="decoL" viewBox="0 0 150 500" xmlns="http://www.w3.org/2000/svg">
+            <path d="M40 500 C 30 420 70 360 45 280 C 25 210 65 150 45 80 C 40 55 45 30 50 10"
+                  stroke="#4c7a4c" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <g fill="#3a7a3a">
+                <ellipse cx="70" cy="430" rx="16" ry="7" transform="rotate(-30 70 430)"/>
+                <ellipse cx="18" cy="330" rx="14" ry="6" transform="rotate(25 18 330)"/>
+                <ellipse cx="72" cy="230" rx="16" ry="7" transform="rotate(-25 72 230)"/>
+                <ellipse cx="18" cy="130" rx="14" ry="6" transform="rotate(25 18 130)"/>
+            </g>
+            <g>
+                <g transform="translate(45,410)">
+                    <circle cx="0" cy="-9" r="6" fill="#ff8fa3"/><circle cx="8" cy="-3" r="6" fill="#ff8fa3"/>
+                    <circle cx="5" cy="7" r="6" fill="#ff8fa3"/><circle cx="-5" cy="7" r="6" fill="#ff8fa3"/>
+                    <circle cx="-8" cy="-3" r="6" fill="#ff8fa3"/><circle cx="0" cy="0" r="4" fill="#ffd166"/>
+                </g>
+                <g transform="translate(48,300)">
+                    <circle cx="0" cy="-9" r="6" fill="#ffb3c1"/><circle cx="8" cy="-3" r="6" fill="#ffb3c1"/>
+                    <circle cx="5" cy="7" r="6" fill="#ffb3c1"/><circle cx="-5" cy="7" r="6" fill="#ffb3c1"/>
+                    <circle cx="-8" cy="-3" r="6" fill="#ffb3c1"/><circle cx="0" cy="0" r="4" fill="#ffd166"/>
+                </g>
+                <g transform="translate(42,200)">
+                    <circle cx="0" cy="-9" r="6" fill="#ff4d6d"/><circle cx="8" cy="-3" r="6" fill="#ff4d6d"/>
+                    <circle cx="5" cy="7" r="6" fill="#ff4d6d"/><circle cx="-5" cy="7" r="6" fill="#ff4d6d"/>
+                    <circle cx="-8" cy="-3" r="6" fill="#ff4d6d"/><circle cx="0" cy="0" r="4" fill="#ffd166"/>
+                </g>
+                <g transform="translate(46,95)">
+                    <circle cx="0" cy="-9" r="6" fill="#ffb3c1"/><circle cx="8" cy="-3" r="6" fill="#ffb3c1"/>
+                    <circle cx="5" cy="7" r="6" fill="#ffb3c1"/><circle cx="-5" cy="7" r="6" fill="#ffb3c1"/>
+                    <circle cx="-8" cy="-3" r="6" fill="#ffb3c1"/><circle cx="0" cy="0" r="4" fill="#ffd166"/>
+                </g>
+            </g>
+        </svg>
+        <svg class="deco" id="decoR" viewBox="0 0 150 500" xmlns="http://www.w3.org/2000/svg">
+            <path d="M40 500 C 30 420 70 360 45 280 C 25 210 65 150 45 80 C 40 55 45 30 50 10"
+                  stroke="#4c7a4c" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <g fill="#3a7a3a">
+                <ellipse cx="70" cy="430" rx="16" ry="7" transform="rotate(-30 70 430)"/>
+                <ellipse cx="18" cy="330" rx="14" ry="6" transform="rotate(25 18 330)"/>
+                <ellipse cx="72" cy="230" rx="16" ry="7" transform="rotate(-25 72 230)"/>
+                <ellipse cx="18" cy="130" rx="14" ry="6" transform="rotate(25 18 130)"/>
+            </g>
+            <g>
+                <g transform="translate(45,410)">
+                    <circle cx="0" cy="-9" r="6" fill="#ff8fa3"/><circle cx="8" cy="-3" r="6" fill="#ff8fa3"/>
+                    <circle cx="5" cy="7" r="6" fill="#ff8fa3"/><circle cx="-5" cy="7" r="6" fill="#ff8fa3"/>
+                    <circle cx="-8" cy="-3" r="6" fill="#ff8fa3"/><circle cx="0" cy="0" r="4" fill="#ffd166"/>
+                </g>
+                <g transform="translate(48,300)">
+                    <circle cx="0" cy="-9" r="6" fill="#ffb3c1"/><circle cx="8" cy="-3" r="6" fill="#ffb3c1"/>
+                    <circle cx="5" cy="7" r="6" fill="#ffb3c1"/><circle cx="-5" cy="7" r="6" fill="#ffb3c1"/>
+                    <circle cx="-8" cy="-3" r="6" fill="#ffb3c1"/><circle cx="0" cy="0" r="4" fill="#ffd166"/>
+                </g>
+                <g transform="translate(42,200)">
+                    <circle cx="0" cy="-9" r="6" fill="#ff4d6d"/><circle cx="8" cy="-3" r="6" fill="#ff4d6d"/>
+                    <circle cx="5" cy="7" r="6" fill="#ff4d6d"/><circle cx="-5" cy="7" r="6" fill="#ff4d6d"/>
+                    <circle cx="-8" cy="-3" r="6" fill="#ff4d6d"/><circle cx="0" cy="0" r="4" fill="#ffd166"/>
+                </g>
+                <g transform="translate(46,95)">
+                    <circle cx="0" cy="-9" r="6" fill="#ffb3c1"/><circle cx="8" cy="-3" r="6" fill="#ffb3c1"/>
+                    <circle cx="5" cy="7" r="6" fill="#ffb3c1"/><circle cx="-5" cy="7" r="6" fill="#ffb3c1"/>
+                    <circle cx="-8" cy="-3" r="6" fill="#ffb3c1"/><circle cx="0" cy="0" r="4" fill="#ffd166"/>
+                </g>
+            </g>
+        </svg>
+
+        <div id="galTitle">Our Little Story 📷</div>
+        <div id="galHint">swipe or tap the arrows · tap the photo to look closer</div>
+        <div class="gallery-stage">
+            <button id="galPrev" class="gal-nav">‹</button>
+            <div id="galFrame"><img id="galImg" src="" alt="memory"></div>
+            <button id="galNext" class="gal-nav">›</button>
+        </div>
+        <div class="caption-box">
+            <p id="galCap"></p>
+            <div id="galCounter"></div>
+        </div>
+    </div>
+
+    <div id="lightbox">
+        <button id="lbClose">✕</button>
+        <img id="lbImg" src="" alt="">
+        <div id="lbCap"></div>
+        <div id="lbNav">
+            <button id="lbPrev">← prev</button>
+            <button id="lbNext">next →</button>
+        </div>
+    </div>
+
+    <!-- ПИСЬМО -->
     <div id="letterWrap">
         <div id="letterCard">
             <div id="letterOrn">❦ ❣ ❦</div>
@@ -98,14 +324,51 @@
         </div>
     </div>
 
+    <div id="loveWrap">
+        <div id="loveText">I love you,<br>Jeremy</div>
+        <div id="loveSub">forever &amp; always — tap anywhere for hearts ❤</div>
+    </div>
+
     <script>
         const canvas = document.getElementById('scene');
         const ctx = canvas.getContext('2d');
         const uiText = document.getElementById('ui');
         const nextBtn = document.getElementById('nextBtn');
+        const skipBtn = document.getElementById('skipBtn');
+        const finaleBtn = document.getElementById('finaleBtn');
         const stageTitle = document.getElementById('stageTitle');
         const letterWrap = document.getElementById('letterWrap');
         const letterText = document.getElementById('letterText');
+        const loveWrap = document.getElementById('loveWrap');
+        const galleryWrap = document.getElementById('galleryWrap');
+        const galImg = document.getElementById('galImg');
+        const galCap = document.getElementById('galCap');
+        const galCounter = document.getElementById('galCounter');
+        const galPrev = document.getElementById('galPrev');
+        const galNext = document.getElementById('galNext');
+        const galFrame = document.getElementById('galFrame');
+        const lightbox = document.getElementById('lightbox');
+        const lbImg = document.getElementById('lbImg');
+        const lbCap = document.getElementById('lbCap');
+        const lbPrev = document.getElementById('lbPrev');
+        const lbNext = document.getElementById('lbNext');
+        const lbClose = document.getElementById('lbClose');
+
+        // ============================================================
+        //  ФОТОГРАФИИ. ВСТАВЬ СЮДА base64-КОД КАЖДОЙ КАРТИНКИ ВМЕСТО
+        //  ВСТАВЬ_КОД_ФОТО_N (строка вида "data:image/jpeg;base64,...")
+        // ============================================================
+        const PHOTOS = [
+            { src: "ВСТАВЬ_КОД_ФОТО_1", caption: "Наши первые сообщения — помню каждое «hi» от тебя ✨" },
+            { src: "ВСТАВЬ_КОД_ФОТО_2", caption: "Твоё признание: «You feel like home even through a screen» ❤" },
+            { src: "ВСТАВЬ_КОД_ФОТО_3", caption: "«Challenge accepted. I promise ya» — и мы оба сдержали слово 💛" },
+            { src: "ВСТАВЬ_КОД_ФОТО_4", caption: "«Imagine me if that helps» — наши неловкие, но такие родные разговоры" },
+            { src: "ВСТАВЬ_КОД_ФОТО_5", caption: "3169 — даже цифры в этом приложении стали нашими" },
+            { src: "ВСТАВЬ_КОД_ФОТО_6", caption: "Твои нарисованные котики и «US!!!» — просто «мы вместе»" },
+            { src: "ВСТАВЬ_КОД_ФОТО_7", caption: "Ты в библиотеке рядом со своим золотым драконом" },
+            { src: "ВСТАВЬ_КОД_ФОТО_8", caption: "Вечер в Roblox — ты, дракон и булочки на столе" },
+            { src: "ВСТАВЬ_КОД_ФОТО_9", caption: "«I love you jeremy» — «love u too vivi». Самое главное" }
+        ];
 
         const LETTER = `Dear Jeremy,
 
@@ -159,7 +422,7 @@ Vivi`;
             "The way you say my name", "Your loyalty to people you love", "Planning all our future trips together",
             "Simply because you are you"
         ];
-        const TOTAL = reasons.length; // 50
+        const TOTAL = reasons.length;
 
         const digits = [];
         const colors = ['#ff0a37', '#ff1e56', '#ff4d6d', '#ff758f', '#d90429'];
@@ -194,7 +457,6 @@ Vivi`;
             });
         }
 
-        // Сетка без наложений: у каждой карточки своя ячейка
         function layoutCards() {
             const order = cards.map((c, i) => i);
             for (let i = order.length - 1; i > 0; i--) {
@@ -236,7 +498,8 @@ Vivi`;
         }
 
         // ---------- Состояние ----------
-        // 0 = сердце, 1 = конверт, 2 = карточки, 3 = финал (цветы + письмо)
+        // 0 = сердце, 1 = конверт, 2 = карточки, 3 = галерея,
+        // 4 = цветы + письмо, 5 = финал «I love you»
         let state = 0;
         let heartOpen = 0;
         let envAppear = 0;
@@ -248,8 +511,10 @@ Vivi`;
         let rotY = 0, targetRotY = 0;
 
         let flowers = [];
-        let stage3Start = 0;
+        let stage4Start = 0;
         let typingStarted = false;
+        let typingDone = false;
+        let typeTimer = null;
 
         const env = { x: 0, y: 0, w: 0, h: 0 };
         const easeOut = p => 1 - Math.pow(1 - p, 3);
@@ -293,10 +558,22 @@ Vivi`;
             });
         }
 
+        function addRisingHeart() {
+            parts.push({
+                type: 'rise',
+                x: Math.random() * W,
+                y: H + 30,
+                vy: -(28 + Math.random() * 36),
+                sway: Math.random() * Math.PI * 2,
+                size: 12 + Math.random() * 16,
+                rot: (Math.random() * 2 - 1) * 0.5,
+                life: 8 + Math.random() * 5,
+                color: glowColors[(Math.random() * glowColors.length) | 0]
+            });
+        }
+
         function clickBurst(x, y) {
-            // расходящееся светящееся кольцо
             parts.push({ type: 'ring', x, y, r: 4, life: 0.7, maxLife: 0.7, color: '#ff8fa3' });
-            // рой маленьких сердечек, всплывающих из точки касания
             const n = 8 + ((Math.random() * 4) | 0);
             for (let i = 0; i < n; i++) {
                 const a = Math.random() * Math.PI * 2;
@@ -361,8 +638,23 @@ Vivi`;
                     ctx.arc(p.x, p.y, p.r + k * 70, 0, Math.PI * 2);
                     ctx.stroke();
                     ctx.shadowBlur = 0;
-                } else { // pop — сердечко от клика
-                    p.vy += 30 * dt;              // лёгкое торможение подъёма
+                } else if (p.type === 'rise') {
+                    p.y += p.vy * dt;
+                    ctx.globalAlpha = Math.min(0.8, p.life * 0.3) * (0.7 + 0.3 * Math.sin(time * 2 + p.sway));
+                    ctx.save();
+                    ctx.translate(p.x + Math.sin(time * 0.9 + p.sway) * 24, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.fillStyle = p.color;
+                    ctx.shadowColor = p.color;
+                    ctx.shadowBlur = 12;
+                    ctx.font = p.size + "px serif";
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('♥', 0, 0);
+                    ctx.restore();
+                    ctx.shadowBlur = 0;
+                } else {
+                    p.vy += 30 * dt;
                     p.vx *= (1 - 1.4 * dt);
                     p.x += (p.vx + Math.sin(time * 3 + p.sway) * 14) * dt;
                     p.y += p.vy * dt;
@@ -385,7 +677,6 @@ Vivi`;
             ctx.globalAlpha = 1;
         }
 
-        // мягкое затемнение по краям кадра
         function drawVignette() {
             const g = ctx.createRadialGradient(
                 W / 2, H / 2, Math.min(W, H) * 0.38,
@@ -397,19 +688,25 @@ Vivi`;
             ctx.fillRect(0, 0, W, H);
         }
 
-        // таймеры фоновых частиц
-        let sparkTimer = 0, petalTimer = 0;
+        let sparkTimer = 0, petalTimer = 0, riseTimer = 0;
         function ambientTick(dt) {
             sparkTimer -= dt;
             if (sparkTimer <= 0 && parts.length < 320) {
                 addSpark();
-                sparkTimer = state === 3 ? 0.28 : 0.4;
+                sparkTimer = state >= 4 ? 0.28 : 0.4;
             }
-            if (state === 3) {
+            if (state === 4) {
                 petalTimer -= dt;
                 if (petalTimer <= 0 && parts.length < 320) {
                     addPetal();
                     petalTimer = 0.5;
+                }
+            }
+            if (state === 5) {
+                riseTimer -= dt;
+                if (riseTimer <= 0 && parts.length < 320) {
+                    addRisingHeart();
+                    riseTimer = 0.45;
                 }
             }
         }
@@ -419,7 +716,7 @@ Vivi`;
             if (e.target !== canvas) return;
             window._downX = e.clientX; window._downY = e.clientY;
             window._down = true;
-            clickBurst(e.clientX, e.clientY);   // сердечки вокруг любого касания
+            clickBurst(e.clientX, e.clientY);
         });
         window.addEventListener('pointerup', e => {
             if (e.target !== canvas || !window._down) return;
@@ -456,18 +753,108 @@ Vivi`;
             }
         });
 
+        // ---------- Переходы ----------
         nextBtn.addEventListener('click', () => {
             nextBtn.style.display = 'none';
+
+            if (state === 2) {
+                state = 3;
+                uiText.textContent = "Our little story… 📷";
+                galShow(0, true);
+                galleryWrap.style.display = 'flex';
+                requestAnimationFrame(() => { galleryWrap.style.opacity = '1'; });
+                setTimeout(() => {
+                    if (state === 3) {
+                        nextBtn.textContent = "Continue to your final letter →";
+                        nextBtn.style.display = 'block';
+                    }
+                }, 1800);
+            } else if (state === 3) {
+                galleryWrap.style.opacity = '0';
+                setTimeout(() => { galleryWrap.style.display = 'none'; }, 1400);
+                state = 4;
+                stage4Start = time;
+                initFlowers();
+                stageTitle.style.display = 'block';
+                requestAnimationFrame(() => { stageTitle.style.opacity = '1'; });
+            }
+        });
+
+        // ---------- КАРУСЕЛЬ ГАЛЕРЕИ ----------
+        let galIndex = 0, galBusy = false;
+        function galShow(i, instant) {
+            galIndex = (i + PHOTOS.length) % PHOTOS.length;
+            const p = PHOTOS[galIndex];
+            if (instant) {
+                galImg.src = p.src;
+                galCap.textContent = p.caption;
+                galCounter.textContent = (galIndex + 1) + ' / ' + PHOTOS.length;
+                return;
+            }
+            if (galBusy) return;
+            galBusy = true;
+            galImg.style.opacity = '0';
+            galCap.style.opacity = '0';
+            setTimeout(() => {
+                galImg.src = p.src;
+                galCap.textContent = p.caption;
+                galCounter.textContent = (galIndex + 1) + ' / ' + PHOTOS.length;
+                galImg.style.opacity = '1';
+                galCap.style.opacity = '1';
+                galBusy = false;
+            }, 280);
+        }
+        function galChange(d) { galShow(galIndex + d); clickBurst(W / 2, H / 2); }
+
+        galPrev.addEventListener('click', () => galChange(-1));
+        galNext.addEventListener('click', () => galChange(1));
+        galleryWrap.addEventListener('pointerdown', e => {
+            clickBurst(e.clientX, e.clientY);
+        });
+
+        let galTouchX = 0;
+        galFrame.addEventListener('pointerdown', e => { galTouchX = e.clientX; });
+        galFrame.addEventListener('pointerup', e => {
+            const dx = e.clientX - galTouchX;
+            if (Math.abs(dx) > 40) galChange(dx < 0 ? 1 : -1);
+            else openLightbox(galIndex);
+        });
+
+        let lbIndex = 0;
+        function openLightbox(i) {
+            lbIndex = (i + PHOTOS.length) % PHOTOS.length;
+            galIndex = lbIndex;
+            lbImg.src = PHOTOS[lbIndex].src;
+            lbCap.textContent = PHOTOS[lbIndex].caption;
+            galCounter.textContent = (lbIndex + 1) + ' / ' + PHOTOS.length;
+            lightbox.style.display = 'flex';
+        }
+        function closeLightbox() { lightbox.style.display = 'none'; }
+        lbClose.addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+        lbPrev.addEventListener('click', () => openLightbox(lbIndex - 1));
+        lbNext.addEventListener('click', () => openLightbox(lbIndex + 1));
+
+        // ---------- Skip и финальная кнопка ----------
+        skipBtn.addEventListener('click', () => {
+            if (typingStarted && !typingDone) finishTyping();
+        });
+
+        finaleBtn.addEventListener('click', () => {
+            finaleBtn.style.display = 'none';
+            letterWrap.style.display = 'none';
             uiText.textContent = '';
-            state = 3;
-            stage3Start = time;
-            initFlowers();
-            stageTitle.style.display = 'block';
-            requestAnimationFrame(() => { stageTitle.style.opacity = '1'; });
+            state = 5;
+            heartOpen = 0;
+            stageTitle.style.opacity = '0';
+            setTimeout(() => { stageTitle.style.display = 'none'; }, 1600);
+            loveWrap.style.display = 'flex';
+            requestAnimationFrame(() => { loveWrap.style.opacity = '1'; });
+            clickBurst(W / 2, H / 2);
         });
 
         // ============================================================
-        //  ЦВЕТЫ: роза, хризантема, лилия — распускаются из бутона
+        //  ЦВЕТЫ
         // ============================================================
         function makeFlower(type, x, y, R, delay) {
             const petals = [];
@@ -500,7 +887,7 @@ Vivi`;
                         });
                     }
                 });
-            } else { // lily
+            } else {
                 for (let i = 0; i < 6; i++) {
                     petals.push({
                         a: (i / 6) * Math.PI * 2 + 0.3,
@@ -550,7 +937,6 @@ Vivi`;
             const bloomP = clamp((t - f.delay) / 2.4, 0, 1);
             if (bloomP <= 0) return;
 
-            // стебель и листья
             ctx.save();
             ctx.strokeStyle = '#2e5d2e';
             ctx.lineWidth = Math.max(2, f.R * 0.06);
@@ -568,7 +954,6 @@ Vivi`;
             ctx.fill();
             ctx.restore();
 
-            // цветок
             const sway = Math.sin(t * 0.8 + f.x * 0.01) * 0.04;
             ctx.save();
             ctx.translate(f.x, f.y);
@@ -586,7 +971,6 @@ Vivi`;
                 ctx.restore();
             }
 
-            // сердцевина
             ctx.shadowBlur = 0;
             if (f.type === 'lily') {
                 for (let i = 0; i < 5; i++) {
@@ -626,22 +1010,42 @@ Vivi`;
         // ---------- Печать письма ----------
         function startTyping() {
             typingStarted = true;
-            // заголовок изящно «отступает» и уменьшается, освобождая место письму
             stageTitle.style.transform = 'scale(0.68)';
             stageTitle.style.opacity = '0.92';
             letterWrap.style.display = 'block';
+            skipBtn.style.display = 'block';
             requestAnimationFrame(() => { letterWrap.style.opacity = '1'; });
             let i = 0;
             const step = () => {
+                if (typingDone) return;
                 if (i <= LETTER.length) {
                     letterText.textContent = LETTER.slice(0, i);
                     i++;
                     const ch = LETTER[i - 1] || '';
                     const pause = ch === '\n' ? 200 : (ch === '.' || ch === ',') ? 90 : 16;
-                    setTimeout(step, pause);
+                    typeTimer = setTimeout(step, pause);
+                } else {
+                    onTypingDone();
                 }
             };
             step();
+        }
+
+        function onTypingDone() {
+            typingDone = true;
+            letterText.classList.add('done');
+            skipBtn.style.display = 'none';
+            setTimeout(() => {
+                finaleBtn.style.display = 'block';
+                uiText.textContent = "There's one more thing waiting for you… ❤";
+            }, 1200);
+        }
+
+        function finishTyping() {
+            if (typeTimer) { clearTimeout(typeTimer); typeTimer = null; }
+            letterText.textContent = LETTER;
+            letterWrap.scrollTop = 0;
+            onTypingDone();
         }
 
         // ---------- Вспомогательные ----------
@@ -673,12 +1077,13 @@ Vivi`;
 
         // ---------- Сердце ----------
         function drawHeart() {
-            const open = state === 0 ? 0 : easeOut(clamp(heartOpen, 0, 1));
-            const fade = state === 0 ? 1 : 1 - clamp((heartOpen - 0.45) / 0.55, 0, 1);
+            const open = (state >= 1 && state <= 3) ? easeOut(clamp(heartOpen, 0, 1)) : 0;
+            const fade = (state === 0 || state === 5) ? 1 : 1 - clamp((heartOpen - 0.45) / 0.55, 0, 1);
             if (fade <= 0.001) return;
 
             const spread = open * heartScale * 30;
             const tilt = open * 0.5;
+            const bigPulse = state === 5 ? 0.12 : 0;
 
             for (const d of digits) {
                 let x = d.hx * d.fill * heartScale;
@@ -690,7 +1095,7 @@ Vivi`;
                 const persp = 900 / (900 + z);
 
                 const twinkle = 0.55 + 0.45 * Math.sin(time * 2 + d.phase);
-                const pulse = 1 + 0.06 * Math.sin(time * 1.4) * (1 - open);
+                const pulse = 1 + (0.06 + bigPulse) * Math.sin(time * (state === 5 ? 2.6 : 1.4));
                 ctx.globalAlpha = twinkle * fade;
                 ctx.fillStyle = d.color;
                 ctx.font = (d.size * persp * pulse) + "px 'Consolas','Courier New',monospace";
@@ -947,18 +1352,15 @@ Vivi`;
         }
 
         // ---------- Основной цикл ----------
-        let lastT = 0;
-        function animate(ts) {
+        function animate() {
             requestAnimationFrame(animate);
-            const dt = lastT ? Math.min(0.05, (ts - lastT) / 1000) : 0.016;
-            lastT = ts;
-            time += dt;
+            time += 0.016;
 
             if (state === 0) targetRotY = Math.sin(time * 0.35) * 0.25;
             rotY += (targetRotY - rotY) * 0.12;
 
             if (state >= 1 && state <= 2) heartOpen = clamp(heartOpen + 0.022, 0, 1);
-            ambientTick(dt);
+            ambientTick(0.016);
 
             ctx.clearRect(0, 0, W, H);
 
@@ -966,15 +1368,17 @@ Vivi`;
                 drawHeart();
                 if (state >= 1 && heartOpen > 0.3) drawEnvelope();
                 if (state === 2) { drawCards(); drawTitle(); }
-            } else if (state === 3) {
-                for (const f of flowers) drawFlower(f, time - stage3Start);
-                const allBloomed = flowers.length && flowers.every(f => time - stage3Start > f.delay + 2.4);
+            } else if (state === 4) {
+                for (const f of flowers) drawFlower(f, time - stage4Start);
+                const allBloomed = flowers.length && flowers.every(f => time - stage4Start > f.delay + 2.4);
                 if (allBloomed && !typingStarted) startTyping();
+            } else if (state === 5) {
+                drawHeart();
             }
             if (focusedCard && state === 2) drawFocused();
 
             drawVignette();
-            drawParticles(dt);
+            drawParticles(0.016);
         }
 
         function resize() {
@@ -987,7 +1391,7 @@ Vivi`;
             heartScale = Math.min(W, H) * 0.028;
             buildDigits();
             layoutCards();
-            if (state === 3) initFlowers();
+            if (state === 4) initFlowers();
         }
 
         window.addEventListener('resize', resize);
