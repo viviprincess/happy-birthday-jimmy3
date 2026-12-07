@@ -29,7 +29,7 @@
             box-shadow: 0 0 24px rgba(255, 77, 109, 0.8);
             cursor: pointer; animation: btnPulse 1.4s ease-in-out infinite;
         }
-        #nextBtn, #finaleBtn { bottom: 64px; }
+        #nextBtn, #finaleBtn { bottom: 20px; }
         #skipBtn { bottom: 24px; padding: 10px 22px; font-size: 15px; opacity: 0.9; }
         @keyframes btnPulse {
             0%, 100% { transform: translateX(-50%) scale(1); }
@@ -50,7 +50,7 @@
             opacity: 0; transition: opacity 1.6s ease, transform 1.6s ease;
         }
         #letterWrap {
-            position: fixed; top: 22vh; bottom: 40px; left: 50%;
+            position: fixed; top: 22vh; bottom: 60px; left: 50%;
             transform: translateX(-50%);
             width: min(560px, 58vw);
             display: none; z-index: 14;
@@ -79,11 +79,12 @@
         #letterText.done::after { display: none; }
         @keyframes blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
 
-        /* ---------- ГАЛЕРЕЯ-КАРУСЕЛЬ ---------- */
+        /* ---------- ГАЛЕРЕЯ ---------- */
         #galleryWrap {
             position: fixed; inset: 0; z-index: 14;
             display: none; opacity: 0; transition: opacity 1.4s ease;
             flex-direction: column; align-items: center; justify-content: center;
+            padding-bottom: 110px;
         }
         .deco {
             position: fixed; top: 0; height: 100%; width: 150px;
@@ -117,7 +118,7 @@
             box-shadow: 0 0 18px rgba(255, 77, 109, 0.7);
         }
         #galFrame {
-            width: min(66vw, 540px); height: min(54vh, 470px);
+            width: min(66vw, 540px); height: min(52vh, 460px);
             background: #f7ecd6; border: 10px solid #f7ecd6; border-radius: 4px;
             box-shadow: 0 14px 44px rgba(0,0,0,0.65), 0 0 30px rgba(255,77,109,0.25);
             display: flex; align-items: center; justify-content: center;
@@ -146,6 +147,13 @@
         #galCounter {
             margin-top: 8px; color: #ffb3c1; font-size: 14px; letter-spacing: 2px;
         }
+        /* заглушка, если фото ещё не загрузилось */
+        .ph-empty {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 12px; color: #b01230; font-family: 'Georgia', serif;
+            font-size: 15px; font-style: italic; text-align: center; padding: 20px;
+        }
+        .ph-empty span:first-child { font-size: 44px; }
 
         /* ---------- Просмотр фото ---------- */
         #lightbox {
@@ -181,7 +189,7 @@
             font-size: 20px; cursor: pointer;
         }
 
-        /* ---------- Финал «I love you» ---------- */
+        /* ---------- Финал ---------- */
         #loveWrap {
             position: fixed; inset: 0; z-index: 25;
             display: none; pointer-events: none;
@@ -212,7 +220,7 @@
             #letterWrap { width: 72vw; top: 24vh; }
             #letterCard { font-size: 16px; padding: 20px 18px 28px; }
             .deco { display: none; }
-            #galFrame { width: 74vw; height: 46vh; border-width: 7px; }
+            #galFrame { width: 74vw; height: 44vh; border-width: 7px; }
             .gal-nav { width: 42px; height: 42px; font-size: 22px; }
         }
     </style>
@@ -355,19 +363,20 @@
         const lbClose = document.getElementById('lbClose');
 
         // ============================================================
-        //  ФОТОГРАФИИ. ВСТАВЬ СЮДА base64-КОД КАЖДОЙ КАРТИНКИ ВМЕСТО
-        //  ВСТАВЬ_КОД_ФОТО_N (строка вида "data:image/jpeg;base64,...")
+        //  ФОТОГРАФИИ ГАЛЕРЕИ
+        //  Имена файлов должны в точности совпадать с именами файлов
+        //  в репозитории (важен регистр букв!)
         // ============================================================
         const PHOTOS = [
-            { src: "ВСТАВЬ_КОД_ФОТО_1", caption: "Наши первые сообщения — помню каждое «hi» от тебя ✨" },
-            { src: "ВСТАВЬ_КОД_ФОТО_2", caption: "Твоё признание: «You feel like home even through a screen» ❤" },
-            { src: "ВСТАВЬ_КОД_ФОТО_3", caption: "«Challenge accepted. I promise ya» — и мы оба сдержали слово 💛" },
-            { src: "ВСТАВЬ_КОД_ФОТО_4", caption: "«Imagine me if that helps» — наши неловкие, но такие родные разговоры" },
-            { src: "ВСТАВЬ_КОД_ФОТО_5", caption: "3169 — даже цифры в этом приложении стали нашими" },
-            { src: "ВСТАВЬ_КОД_ФОТО_6", caption: "Твои нарисованные котики и «US!!!» — просто «мы вместе»" },
-            { src: "ВСТАВЬ_КОД_ФОТО_7", caption: "Ты в библиотеке рядом со своим золотым драконом" },
-            { src: "ВСТАВЬ_КОД_ФОТО_8", caption: "Вечер в Roblox — ты, дракон и булочки на столе" },
-            { src: "ВСТАВЬ_КОД_ФОТО_9", caption: "«I love you jeremy» — «love u too vivi». Самое главное" }
+            { src: "first-msg.jpg", caption: "Our first messages ✨" },
+            { src: "your-confession.jpg", caption: "Your confession to me ❤" },
+            { src: "promise-chat.jpg", caption: "I'm glad we kept this promise 💛" },
+            { src: "sleep-chat.jpg", caption: "❤" },
+            { src: "hearts-app.jpg", caption: "We're so cute together" },
+            { src: "hand-drawn-cats.jpg", caption: "Your hand-drawn cats are so cute" },
+            { src: "roblox-library.jpg", caption: "Us playing Roblox" },
+            { src: "roblox-evening.jpg", caption: "❤" },
+            { src: "love-messages.jpg", caption: "I love you, Jeremy ❤" }
         ];
 
         const LETTER = `Dear Jeremy,
@@ -785,20 +794,25 @@ Vivi`;
         function galShow(i, instant) {
             galIndex = (i + PHOTOS.length) % PHOTOS.length;
             const p = PHOTOS[galIndex];
-            if (instant) {
+            const apply = () => {
                 galImg.src = p.src;
                 galCap.textContent = p.caption;
                 galCounter.textContent = (galIndex + 1) + ' / ' + PHOTOS.length;
-                return;
-            }
+            };
+            // если фото не загрузилось — показываем нежную заглушку
+            galImg.onerror = () => {
+                galImg.removeAttribute('src');
+                galImg.style.display = 'none';
+                galFrame.innerHTML = '<div class="ph-empty"><span>❤</span><span>photo will be here soon…</span></div>';
+            };
+            galImg.onload = () => { galImg.style.display = 'block'; };
+            if (instant) { apply(); return; }
             if (galBusy) return;
             galBusy = true;
             galImg.style.opacity = '0';
             galCap.style.opacity = '0';
             setTimeout(() => {
-                galImg.src = p.src;
-                galCap.textContent = p.caption;
-                galCounter.textContent = (galIndex + 1) + ' / ' + PHOTOS.length;
+                apply();
                 galImg.style.opacity = '1';
                 galCap.style.opacity = '1';
                 galBusy = false;
@@ -824,8 +838,12 @@ Vivi`;
         function openLightbox(i) {
             lbIndex = (i + PHOTOS.length) % PHOTOS.length;
             galIndex = lbIndex;
-            lbImg.src = PHOTOS[lbIndex].src;
-            lbCap.textContent = PHOTOS[lbIndex].caption;
+            const p = PHOTOS[lbIndex];
+            lbImg.onerror = () => { lbImg.style.display = 'none'; };
+            lbImg.onload = () => { lbImg.style.display = 'block'; };
+            lbImg.style.display = 'block';
+            lbImg.src = p.src;
+            lbCap.textContent = p.caption;
             galCounter.textContent = (lbIndex + 1) + ' / ' + PHOTOS.length;
             lightbox.style.display = 'flex';
         }
