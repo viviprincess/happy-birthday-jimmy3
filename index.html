@@ -198,12 +198,67 @@
             50%      { box-shadow: 0 0 30px rgba(255, 77, 109, 1); }
         }
 
+        /* ---------- ПАЗЛ (тап-версия) ---------- */
+        #puzzleWrap {
+            position: fixed; inset: 0; z-index: 35;
+            display: none; opacity: 0; transition: opacity 1.2s ease;
+            flex-direction: column; align-items: center; justify-content: center;
+            background: rgba(0,0,0,0.55);
+        }
+        #pzlTitle {
+            font-family: 'Georgia', serif; font-weight: bold;
+            font-size: clamp(22px, 4.5vw, 38px);
+            background: linear-gradient(120deg, #ffb3c1, #fff0f3 40%, #ff4d6d 75%, #ffd166);
+            -webkit-background-clip: text; background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 14px rgba(255, 77, 109, 0.85));
+            margin-bottom: 6px; text-align: center;
+        }
+        #pzlHint {
+            color: #ffb3c1; font-family: 'Georgia', serif; font-style: italic;
+            font-size: 15px; margin-bottom: 14px; text-align: center;
+            text-shadow: 0 0 10px rgba(255, 77, 109, 0.8);
+            transition: color 0.4s ease;
+        }
+        #puzzleBoard {
+            position: relative;
+            width: min(74vw, 400px); height: min(74vw, 400px);
+            border: 3px solid rgba(255, 77, 109, 0.6);
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(255, 77, 109, 0.35);
+            overflow: hidden;
+        }
+        #puzzleGhost {
+            position: absolute; inset: 0;
+            background-size: cover; background-position: center;
+            opacity: 0.12; filter: blur(1px);
+        }
+        .pzl-piece {
+            position: absolute;
+            background-repeat: no-repeat;
+            border-radius: 3px;
+            cursor: pointer;
+            box-shadow: inset 0 0 0 1px rgba(0,0,0,0.35);
+            transition: left 0.28s ease, top 0.28s ease, filter 0.2s ease;
+            touch-action: manipulation;
+        }
+        .pzl-piece.sel {
+            filter: brightness(1.35);
+            box-shadow: inset 0 0 0 3px #ffd166;
+            z-index: 5;
+        }
+        .pzl-piece.win { animation: pzlWinPulse 0.5s ease; }
+        @keyframes pzlWinPulse {
+            0% { filter: brightness(1.6); }
+            100% { filter: brightness(1); }
+        }
+
         /* ---------- Финал (голубой) ---------- */
         #loveWrap {
             position: fixed; inset: 0; z-index: 25;
             display: none; pointer-events: none;
-            flex-direction: column; align-items: center; justify-content: flex-start;
-            padding-top: 6vh;
+            flex-direction: column; align-items: center; justify-content: flex-end;
+            padding-bottom: 7vh;
             opacity: 0; transition: opacity 1.8s ease;
         }
         #loveText {
@@ -226,6 +281,20 @@
             50%      { transform: scale(1.05); }
         }
 
+        /* ---------- Кнопка Watch again ---------- */
+        #watchBtn {
+            pointer-events: auto;
+            margin-top: 22px;
+            background: linear-gradient(135deg, #1b6fc4, #4da3ff);
+            color: #fff; border: none; border-radius: 30px;
+            padding: 12px 26px; font-size: 16px;
+            font-family: 'Georgia', serif;
+            box-shadow: 0 0 20px rgba(77, 163, 255, 0.8);
+            cursor: pointer; transition: transform 0.2s ease;
+        }
+        #watchBtn:hover { transform: scale(1.06); }
+        #watchBtn:active { transform: scale(0.95); }
+
         @media (max-width: 700px) {
             #letterWrap { width: 72vw; top: 24vh; }
             #letterCard { font-size: 16px; padding: 20px 18px 28px; }
@@ -234,6 +303,8 @@
             .gal-nav { width: 42px; height: 42px; font-size: 22px; }
             #daysCounter { font-size: 13px; left: 10px; bottom: 10px; }
             #musicBtn { width: 44px; height: 44px; font-size: 19px; }
+            #watchBtn { padding: 10px 22px; font-size: 14px; }
+            #puzzleBoard { width: 80vw; height: 80vw; }
         }
     </style>
 </head>
@@ -244,7 +315,7 @@
     <button id="skipBtn">Skip typing ⏩</button>
     <button id="finaleBtn">One last thing… ❤</button>
 
-    <!-- Кнопка музыки: включает и выключает песню -->
+    <!-- Кнопка музыки -->
     <button id="musicBtn" title="Music on/off">🎵</button>
     <audio id="bgMusic" loop>
         <source src="song.mp3" type="audio/mpeg">
@@ -301,7 +372,7 @@
             <g>
                 <g transform="translate(45,410)">
                     <circle cx="0" cy="-9" r="6" fill="#ff8fa3"/><circle cx="8" cy="-3" r="6" fill="#ff8fa3"/>
-                    <circle cx="5" cy="7" r="6" fill="#ff8fa3"/><circle cx="-5" cy="7" r="6" fill="#ff8fa3"/>
+                    <circle cx="5" cy="7" r="6" fill="#ffb3c1"/><circle cx="-5" cy="7" r="6" fill="#ffb3c1"/>
                     <circle cx="-8" cy="-3" r="6" fill="#ff8fa3"/><circle cx="0" cy="0" r="4" fill="#ffd166"/>
                 </g>
                 <g transform="translate(48,300)">
@@ -345,6 +416,13 @@
         </div>
     </div>
 
+    <!-- ПАЗЛ (тап-версия) -->
+    <div id="puzzleWrap">
+        <div id="pzlTitle">Put our memory back together 🧩</div>
+        <div id="pzlHint">tap two pieces to swap them</div>
+        <div id="puzzleBoard"><div id="puzzleGhost"></div></div>
+    </div>
+
     <!-- ПИСЬМО -->
     <div id="letterWrap">
         <div id="letterCard">
@@ -353,9 +431,11 @@
         </div>
     </div>
 
+    <!-- ФИНАЛ -->
     <div id="loveWrap">
         <div id="loveText">I love you,<br>Jeremy</div>
         <div id="loveSub">forever &amp; always — tap anywhere for hearts ❤</div>
+        <button id="watchBtn">Watch again 🔄</button>
     </div>
 
     <script>
@@ -369,6 +449,7 @@
         const letterWrap = document.getElementById('letterWrap');
         const letterText = document.getElementById('letterText');
         const loveWrap = document.getElementById('loveWrap');
+        const watchBtn = document.getElementById('watchBtn');
         const galleryWrap = document.getElementById('galleryWrap');
         const galImg = document.getElementById('galImg');
         const galCap = document.getElementById('galCap');
@@ -386,6 +467,10 @@
         const bgMusic = document.getElementById('bgMusic');
         const daysCounter = document.getElementById('daysCounter');
         const daysCount = document.getElementById('daysCount');
+        const pzlWrap = document.getElementById('puzzleWrap');
+        const pzlBoard = document.getElementById('puzzleBoard');
+        const pzlGhost = document.getElementById('puzzleGhost');
+        const pzlHint = document.getElementById('pzlHint');
 
         // ============================================================
         //  ФОТОГРАФИИ ГАЛЕРЕИ
@@ -401,6 +486,14 @@
             { src: "roblox-evening.jpg", caption: "❤" },
             { src: "love-messages.jpg", caption: "I love you, Jeremy ❤" }
         ];
+
+        // ============================================================
+        //  ФОТО ДЛЯ ПАЗЛА — отдельная фотография «Поцелуй».
+        //  Файл «Поцелуй.jpg» должен лежать в репозитории рядом с index.html.
+        //  Если имя файла на GitHub отличается (например, «поцелуй.jpg»
+        //  с маленькой буквы или .png вместо .jpg) — впиши здесь точное имя.
+        // ============================================================
+        const PZL_SRC = "Поцелуй.jpg";
 
         // ============================================================
         //  СЧЁТЧИК ДНЕЙ: 8 марта 2026
@@ -427,7 +520,6 @@
                 musicBtn.classList.remove('playing');
             }
         });
-        // Если файл не найден под именем song.mp3 — пробуем Song.mp3
         bgMusic.addEventListener('error', () => {
             if (!bgMusic.dataset.retried) {
                 bgMusic.dataset.retried = '1';
@@ -567,7 +659,8 @@ Vivi`;
 
         // Состояния:
         // 0 = сердце, 1 = конверт, 2 = карточки, 3 = галерея,
-        // 3.5 = мини-игра «поймай сердечки», 4 = цветы + письмо, 5 = финальное ГОЛУБОЕ сердце из слов
+        // 3.5 = мини-игра «поймай сердечки», 3.6 = пазл «Поцелуй» (тап-версия),
+        // 4 = цветы + письмо, 5 = финальное ГОЛУБОЕ сердце из слов
         let state = 0;
         let heartOpen = 0;
         let envAppear = 0;
@@ -877,7 +970,7 @@ Vivi`;
                     if (gameCaught >= GAME_TARGET && !gameDone) {
                         gameDone = true;
                         uiText.textContent = "You caught all my hearts ❤";
-                        setTimeout(() => { goFlowers(); }, 1600);
+                        setTimeout(() => { startPuzzleScene(); }, 1600);
                     } else {
                         uiText.textContent = "Catch 10 of my hearts as they float up! 🎯";
                     }
@@ -894,6 +987,123 @@ Vivi`;
             initFlowers();
             stageTitle.style.display = 'block';
             requestAnimationFrame(() => { stageTitle.style.opacity = '1'; });
+        }
+
+        // ============================================================
+        //  ПАЗЛ «СОБЕРИ НАШЕ ВОСПОМИНАНИЕ» — тап-версия
+        //  Тап по кусочку, тап по второму — они меняются местами.
+        //  Фото для пазла задаётся в PZL_SRC (сейчас — «Поцелуй.jpg»).
+        // ============================================================
+        const PZL_COLS = 3, PZL_ROWS = 3, PZL_TOTAL = 9;
+        let pzelPieces = [];
+        let pzlCellOf = [];
+        let pzlSelected = -1;
+        let pzlBusy = false;
+
+        function startPuzzleScene() {
+            state = 3.6;
+            uiText.textContent = '';
+            pzlHint.textContent = 'tap two pieces to swap them';
+            pzlHint.style.color = '#ffb3c1';
+            pzlGhost.style.backgroundImage = `url('${PZL_SRC}')`;
+            pzlBuild();
+            pzlWrap.style.display = 'flex';
+            requestAnimationFrame(() => { pzlWrap.style.opacity = '1'; });
+        }
+
+        function pzlBuild() {
+            pzlBoard.querySelectorAll('.pzl-piece').forEach(el => el.remove());
+            pzelPieces = [];
+            pzlSelected = -1;
+            pzlBusy = false;
+
+            do {
+                pzlCellOf = [...Array(PZL_TOTAL).keys()];
+                for (let i = PZL_TOTAL - 1; i > 0; i--) {
+                    const j = (Math.random() * (i + 1)) | 0;
+                    [pzlCellOf[i], pzlCellOf[j]] = [pzlCellOf[j], pzlCellOf[i]];
+                }
+            } while (pzlCellOf.every((c, k) => c === k));
+
+            for (let id = 0; id < PZL_TOTAL; id++) {
+                const el = document.createElement('div');
+                el.className = 'pzl-piece';
+                el.addEventListener('pointerdown', e => {
+                    e.stopPropagation();
+                    pzlTap(id);
+                });
+                pzelPieces.push(el);
+                pzlBoard.appendChild(el);
+            }
+            pzlLayout(true);
+        }
+
+        function pzlLayout(instant) {
+            const bw = pzlBoard.clientWidth;
+            const bh = pzlBoard.clientHeight;
+            const pw = bw / PZL_COLS;
+            const ph = bh / PZL_ROWS;
+
+            for (let id = 0; id < PZL_TOTAL; id++) {
+                const el = pzelPieces[id];
+                el.style.width = pw + 'px';
+                el.style.height = ph + 'px';
+                el.style.backgroundImage = `url('${PZL_SRC}')`;
+                el.style.backgroundSize = bw + 'px ' + bh + 'px';
+                el.style.backgroundPosition = (-(id % PZL_COLS) * pw) + 'px ' + (-Math.floor(id / PZL_COLS) * ph) + 'px';
+
+                const cell = pzlCellOf[id];
+                if (instant) el.style.transition = 'none';
+                el.style.left = ((cell % PZL_COLS) * pw) + 'px';
+                el.style.top = (Math.floor(cell / PZL_COLS) * ph) + 'px';
+                if (instant) { void el.offsetWidth; el.style.transition = ''; }
+            }
+        }
+
+        function pzlTap(id) {
+            if (pzlBusy || state !== 3.6) return;
+
+            if (pzlSelected === -1) {
+                pzlSelected = id;
+                pzelPieces[id].classList.add('sel');
+                return;
+            }
+            if (pzlSelected === id) {
+                pzelPieces[id].classList.remove('sel');
+                pzlSelected = -1;
+                return;
+            }
+
+            pzlBusy = true;
+            pzelPieces[pzlSelected].classList.remove('sel');
+            const a = pzlCellOf[pzlSelected];
+            pzlCellOf[pzlSelected] = pzlCellOf[id];
+            pzlCellOf[id] = a;
+            pzlSelected = -1;
+            pzlLayout(false);
+
+            setTimeout(() => {
+                pzlBusy = false;
+                if (pzlCellOf.every((c, k) => c === k)) pzlWin();
+            }, 300);
+        }
+
+        function pzlWin() {
+            pzlHint.textContent = 'Our memory is whole again ❤';
+            pzlHint.style.color = '#ff8fa3';
+            pzelPieces.forEach(el => {
+                el.classList.add('win');
+                el.style.pointerEvents = 'none';
+            });
+            const rect = pzlBoard.getBoundingClientRect();
+            clickBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+            setTimeout(() => {
+                pzlWrap.style.opacity = '0';
+                setTimeout(() => {
+                    pzlWrap.style.display = 'none';
+                    goFlowers();
+                }, 1200);
+            }, 1500);
         }
 
         // ---------- Ввод ----------
@@ -1058,8 +1268,58 @@ Vivi`;
             clickBurst(W / 2, H / 2);
         });
 
+        // ---------- КНОПКА «WATCH AGAIN» ----------
+        watchBtn.addEventListener('click', () => {
+            loveWrap.style.opacity = '0';
+            setTimeout(() => { loveWrap.style.display = 'none'; }, 1200);
+
+            stageTitle.style.display = 'none';
+            stageTitle.style.opacity = '0';
+            stageTitle.style.transform = '';
+            letterWrap.style.display = 'none';
+            letterText.textContent = '';
+            letterText.classList.remove('done');
+            letterWrap.scrollTop = 0;
+            daysCounter.style.display = 'none';
+
+            // Сброс пазла
+            pzlWrap.style.display = 'none';
+            pzlWrap.style.opacity = '0';
+            pzlBoard.querySelectorAll('.pzl-piece').forEach(el => el.remove());
+            pzelPieces = [];
+            pzlCellOf = [];
+            pzlSelected = -1;
+            pzlBusy = false;
+
+            state = 0;
+            heartOpen = 0;
+            envAppear = 0;
+            envOpen = 0;
+            cardFly = 0;
+            titleAlpha = 0;
+            focusedCard = null;
+            finalHeartAlpha = 0;
+            typingStarted = false;
+            typingDone = false;
+            if (typeTimer) { clearTimeout(typeTimer); typeTimer = null; }
+            flowers = [];
+            gameHearts = [];
+            gameCaught = 0;
+            gameSpawnTimer = 0;
+            gameDone = false;
+            parts.length = 0;
+            cards.forEach(c => c.read = false);
+            galIndex = 0;
+            nextBtn.textContent = "Continue to our memories 📸";
+            skipBtn.style.display = 'none';
+            finaleBtn.style.display = 'none';
+            uiText.textContent = "Click the heart to open ❤️";
+            clickBurst(W / 2, H / 2);
+        });
+
         // ============================================================
         //  ФИНАЛЬНОЕ ГОЛУБОЕ СЕРДЦЕ ИЗ СЛОВ «LOVE YOU»
+        //  Сердце целиком в центре (не обрезается), надпись — внизу
         // ============================================================
         const heartTextCanvas = document.createElement('canvas');
 
@@ -1070,8 +1330,9 @@ Vivi`;
             c.setTransform(DPR, 0, 0, DPR, 0, 0);
             c.clearRect(0, 0, W, H);
 
-            const cx = W / 2, cy = H / 2;
             const S = Math.min(W, H) * 0.030;
+            const cx = W / 2;
+            const cy = H / 2 - 9 * S; // сдвиг вверх, чтобы нижний кончик не обрезался
             const levels = [1, 0.84, 0.68, 0.53, 0.39, 0.26, 0.15];
             const cols = ['#2f7fd1', '#4da3ff', '#7fc4ff', '#a9d8ff', '#5eb3f6', '#38b6ff', '#b3dcff'];
             c.textAlign = 'center';
@@ -1104,7 +1365,7 @@ Vivi`;
                 }
             });
 
-            // Столбик сердечек в центре — как на фото, но голубой
+            // Столбик сердечек в центре — голубой
             c.font = Math.round(S * 0.55) + "px serif";
             c.fillStyle = '#4da3ff';
             for (let i = -2; i <= 2; i++) {
@@ -1558,6 +1819,7 @@ Vivi`;
             ctx.font = "bold " + fs + "px 'Georgia',serif";
             ctx.fillText('50 Reasons', 0, -fs * 0.75);
             ctx.fillText('Why I Love You', 0, fs * 0.55);
+            ctx.smallBlur = null;
             ctx.shadowBlur = 12;
             ctx.fillStyle = '#ffb3c1';
             ctx.font = Math.round(fs * 0.4) + "px 'Georgia',serif";
@@ -1663,6 +1925,7 @@ Vivi`;
             layoutCards();
             buildTextHeart();
             if (state === 4) initFlowers();
+            if (state === 3.6 && pzelPieces.length) pzlLayout(true);
         }
 
         window.addEventListener('resize', resize);
