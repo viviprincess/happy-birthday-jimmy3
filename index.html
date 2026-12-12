@@ -372,7 +372,7 @@
             <g>
                 <g transform="translate(45,410)">
                     <circle cx="0" cy="-9" r="6" fill="#ff8fa3"/><circle cx="8" cy="-3" r="6" fill="#ff8fa3"/>
-                    <circle cx="5" cy="7" r="6" fill="#ffb3c1"/><circle cx="-5" cy="7" r="6" fill="#ffb3c1"/>
+                    <circle cx="5" cy="7" r="6" fill="#ff8fa3"/><circle cx="-5" cy="7" r="6" fill="#ff8fa3"/>
                     <circle cx="-8" cy="-3" r="6" fill="#ff8fa3"/><circle cx="0" cy="0" r="4" fill="#ffd166"/>
                 </g>
                 <g transform="translate(48,300)">
@@ -490,8 +490,7 @@
         // ============================================================
         //  ФОТО ДЛЯ ПАЗЛА — отдельная фотография «Поцелуй».
         //  Файл «Поцелуй.jpg» должен лежать в репозитории рядом с index.html.
-        //  Если имя файла на GitHub отличается (например, «поцелуй.jpg»
-        //  с маленькой буквы или .png вместо .jpg) — впиши здесь точное имя.
+        //  Если имя на GitHub отличается — впиши здесь точное имя файла.
         // ============================================================
         const PZL_SRC = "Поцелуй.jpg";
 
@@ -991,8 +990,8 @@ Vivi`;
 
         // ============================================================
         //  ПАЗЛ «СОБЕРИ НАШЕ ВОСПОМИНАНИЕ» — тап-версия
-        //  Тап по кусочку, тап по второму — они меняются местами.
-        //  Фото для пазла задаётся в PZL_SRC (сейчас — «Поцелуй.jpg»).
+        //  Исправление: сцена сначала показывается, потом создаются кусочки,
+        //  иначе у кусочков нулевые размеры и их не видно.
         // ============================================================
         const PZL_COLS = 3, PZL_ROWS = 3, PZL_TOTAL = 9;
         let pzelPieces = [];
@@ -1005,10 +1004,22 @@ Vivi`;
             uiText.textContent = '';
             pzlHint.textContent = 'tap two pieces to swap them';
             pzlHint.style.color = '#ffb3c1';
-            pzlGhost.style.backgroundImage = `url('${PZL_SRC}')`;
-            pzlBuild();
+
+            // СНАЧАЛА показываем сцену — иначе у доски нулевые размеры,
+            // и кусочки создаются 0×0 (невидимые). Это и был баг «нет кусочков».
             pzlWrap.style.display = 'flex';
             requestAnimationFrame(() => { pzlWrap.style.opacity = '1'; });
+
+            // Проверка загрузки фото: если файла нет — жёлтая подсказка
+            const testImg = new Image();
+            testImg.onerror = () => {
+                pzlHint.textContent = 'puzzle photo not found — check the file name';
+                pzlHint.style.color = '#ffd166';
+            };
+            testImg.src = PZL_SRC;
+
+            pzlGhost.style.backgroundImage = `url('${PZL_SRC}')`;
+            pzlBuild();
         }
 
         function pzlBuild() {
@@ -1819,7 +1830,6 @@ Vivi`;
             ctx.font = "bold " + fs + "px 'Georgia',serif";
             ctx.fillText('50 Reasons', 0, -fs * 0.75);
             ctx.fillText('Why I Love You', 0, fs * 0.55);
-            ctx.smallBlur = null;
             ctx.shadowBlur = 12;
             ctx.fillStyle = '#ffb3c1';
             ctx.font = Math.round(fs * 0.4) + "px 'Georgia',serif";
